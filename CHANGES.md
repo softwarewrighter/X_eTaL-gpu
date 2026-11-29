@@ -10,6 +10,10 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `release` milestone release, `chore` agentrail bookkeeping (step
 complete, saga archive).
 
+## 2026-11-29
+
+- 11:40 `fix` examples/ray/pipe-flythrough.xtl: its locals `step_` (twice) and `face_` renamed `s_tep` and `f_ace` (underline on the first letter, which the next X_eTaL lints as `underline-not-first` and lint-libs denies); by hand, as `xetal lint --fix` leaves `step_` in place (ask G14). The recorded site-assets copy keeps its names.
+
 ## 2026-11-10
 
 - `chore` Record verified public ray-demo source navigation, immutable source snapshots and library xrefs; advance to the retained benchmark task.

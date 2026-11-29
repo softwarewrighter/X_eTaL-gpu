@@ -7,7 +7,7 @@ u:q_uad := { a b c d -> 2 3 3 r_eshape a c_at b c_at c c_at a c_at c c_at d }
 u:r_ing := { radius angle z -> (radius * c_os angle) c_at (2.2 + radius * s_in angle) c_at z }
 ## Hollow open pipe with inner/outer walls and annular rims, length 8.
 u:p_ipe := { z ->
-  step_ := { state ->
+  s_tep := { state ->
     (k, mesh) := state
     a := 6.283185307179586 * (f_loat k) / 16.0
     b := 6.283185307179586 * (f_loat k + 1) / 16.0
@@ -22,7 +22,7 @@ u:p_ipe := { z ->
     faces := (((p u:q_uad q)_ r)_ s) c_at (((v u:q_uad t)_ x)_ w) c_at (((q u:q_uad p)_ t)_ v) c_at (((s u:q_uad r)_ w)_ x)
     (k + 1, mesh c_at faces)
   }
-  (_, result) := 16 'step_ p_ower (0, 0 3 3 r_eshape 0.0)
+  (_, result) := 16 's_tep p_ower (0, 0 3 3 r_eshape 0.0)
   result
 }
 ## UV sphere point; pole triangles below avoid degenerate faces.
@@ -31,7 +31,7 @@ u:s_pherePoint := { longitude latitude z ->
 }
 ## Red landmark to the right of the first exit, tessellated in X_eTaL.
 u:s_phere := { z ->
-  step_ := { state ->
+  s_tep := { state ->
     (k, mesh) := state
     j := k d_iv 12
     i := k m_od 12
@@ -43,10 +43,10 @@ u:s_phere := { z ->
     q := ((b u:s_pherePoint c)_ z)
     r := ((b u:s_pherePoint d)_ z)
     s := ((a u:s_pherePoint d)_ z)
-    face_ := { @ -> j = 0 ? 1 3 3 r_eshape p c_at s c_at r; j = 5 ? 1 3 3 r_eshape p c_at r c_at q; (((p u:q_uad s)_ r)_ q) }
-    (k + 1, mesh c_at face_ @)
+    f_ace := { @ -> j = 0 ? 1 3 3 r_eshape p c_at s c_at r; j = 5 ? 1 3 3 r_eshape p c_at r c_at q; (((p u:q_uad s)_ r)_ q) }
+    (k + 1, mesh c_at f_ace @)
   }
-  (_, result) := 72 'step_ p_ower (0, 0 3 3 r_eshape 0.0)
+  (_, result) := 72 's_tep p_ower (0, 0 3 3 r_eshape 0.0)
   result
 }
 ## Four-sided gold landmark to the left of the second exit.
