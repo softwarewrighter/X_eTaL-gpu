@@ -12,6 +12,8 @@ complete, saga archive).
 
 ## 2026-11-29
 
+- 11:44 `docs` Ask G14 (bug): `xetal lint --fix` drops an underline-not-first fix when an imported library has a local of the same name (RayTrace.xtl's `step_`); minimal repro, workaround (the hand rename) named.
+
 - 11:42 `build` X_eTaL pinned at bcdd353 (2026-11-29, main), from abdd371, 136 commits: the components, the lowering and the gpu extension build on its crates unchanged (their Cargo.lock files gain xetal-assemble, xetal-progression, xetal-range and xetal-window); every baseline, the equivalence checks, ml-bench and the benches agree. Gate green but for what needs an OpenCL device (doc-test of Gpu.xtlm), libtiff (cpu tiles) and Mojo, as at abdd371.
 
 - 11:40 `fix` examples/ray/pipe-flythrough.xtl: its locals `step_` (twice) and `face_` renamed `s_tep` and `f_ace` (underline on the first letter, which the next X_eTaL lints as `underline-not-first` and lint-libs denies); by hand, as `xetal lint --fix` leaves `step_` in place (ask G14). The recorded site-assets copy keeps its names.
