@@ -12,6 +12,8 @@ complete, saga archive).
 
 ## 2026-11-29
 
+- 11:46 `chore` Saga step xetal-bump-bcdd353 added and closed.
+
 - 11:44 `docs` Ask G14 (bug): `xetal lint --fix` drops an underline-not-first fix when an imported library has a local of the same name (RayTrace.xtl's `step_`); minimal repro, workaround (the hand rename) named.
 
 - 11:42 `build` X_eTaL pinned at bcdd353 (2026-11-29, main), from abdd371, 136 commits: the components, the lowering and the gpu extension build on its crates unchanged (their Cargo.lock files gain xetal-assemble, xetal-progression, xetal-range and xetal-window); every baseline, the equivalence checks, ml-bench and the benches agree. Gate green but for what needs an OpenCL device (doc-test of Gpu.xtlm), libtiff (cpu tiles) and Mojo, as at abdd371.

@@ -1,0 +1,1 @@
+X_eTaL pinned at bcdd353 from abdd371 (5138dc8): no baseline changes; 2 Cargo.lock files gain 4 xetal crates. pipe-flythrough.xtl locals renamed by hand (91aa74c) for underline-not-first; ask G14 filed for the lint --fix bug (2b0d347). Gate green except environment (OpenCL doc-test, ppm2tiff, Mojo), same at abdd371.
