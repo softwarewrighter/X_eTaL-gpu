@@ -392,3 +392,6 @@ event timing does not cover the kernels, the per-launch overhead is
 about 50 us, and glass is refused by Glass's f64 tolerances. The
 numbers, the cautions and the launch-count question are in
 [m1max-ray-results.md](m1max-ray-results.md).
+
+The M3 Pro, which adds ray-tracing hardware reachable only through
+Metal's ray-tracing API, is planned in [apple-m3-pro.md](apple-m3-pro.md).

@@ -25,7 +25,7 @@ hosts, not cards; only the kernels' own times compare the cards.
 | Card | Architecture | Memory | Role here | Schedule |
 | ---- | ------------ | ------ | --------- | -------- |
 | Apple M1 Max (this Mac) | Apple GPU, OpenCL 1.2 | shared | development; every check so far, the ray path on 2026-11-07 (`docs/m1max-ray-results.md`: the logo stills match the RTX's); no fp64, so no glass until RL11 | `apple-m1-max.toml` (run) |
-| Apple M3 Pro | Apple GPU, Apple's OpenCL | shared | a second Apple-silicon target; its OpenCL version, fp64 and work-group limit to be recorded when first run | `apple-m1-max.toml` until run (a file of its own if it differs) |
+| Apple M3 Pro | Apple GPU (Apple9 family: hardware ray tracing through Metal's ray-tracing API), Apple's OpenCL | shared | a second Apple-silicon target and the first with ray-tracing hardware (`docs/apple-m3-pro.md`); its OpenCL version, fp64, work-group limit and GPU core count to be recorded when first run | `apple-m1-max.toml` until run (a file of its own if it differs) |
 | Quadro K4200 | Kepler | 4 GB | the oldest generation here and the smallest memory: the case where weights stay on the host (a schedule field, saga gpu-models); the user has several | `nvidia-legacy.toml` (template) |
 | Tesla M10 | Maxwell | four GPUs of 8 GB | an old card the newest CUDA toolkits retire; each GPU an OpenCL device | `nvidia-legacy.toml` (template) |
 | Tesla P4 | Pascal | 8 GB | an old card the newest CUDA toolkits retire | `nvidia-legacy.toml` (template) |
@@ -460,7 +460,7 @@ schedules become testable. Nothing here can be tested on this Mac.
 
 | # | Step slug | Delivers |
 | - | --------- | -------- |
-| 0 | apple-m3-pro | the checks (`just gate`, `just sizes`, `just offload`) on the Apple M3 Pro: its row of the hardware table filled in from `xetal-gpu devices`, `apple-m1-max.toml` confirmed for it or a file of its own, its timings beside the M1 Max's |
+| 0 | apple-m3-pro | the checks (`just gate`, `just sizes`, `just offload`) on the Apple M3 Pro: its row of the hardware table filled in from `xetal-gpu devices`, `apple-m1-max.toml` confirmed for it or a file of its own, its timings beside the M1 Max's; and the ray path as run on the M1 Max, into `docs/m3pro-ray-results.md` (step `m3-baseline` of `docs/apple-m3-pro.md`, which Saga 13 builds on) |
 | 1 | nvidia-opencl | the runtime on the Arch machine's cards: the hardware table's row filled in (devices, driver, OpenCL version, fp64, work-group limit), `nvidia-modern.toml` run and marked tested, every example's equivalence and `just sizes` on each. The RTX 5060 Ti: DONE 2026-10-12 in the Arch agent's own lane (`schedules/nvidia-rtx5060-ti*.toml`, `docs/rtx5060-results.md`, `docs/rtx5060-ml-results.md`, PR #1) |
 | 1b | rtx3060 | the RTX 3060 12 GB (the user, 2026-10-12): the same checks, the six size cases and the ML benchmarks with `just ml-bench --require-device --output docs/rtx3060-ml-results.md`, a schedule file of its own if the modern template does not fit, its row of the hardware table and a column of the README's results table; and, as they land, the model demos of sagas 6 to 9, so every result names its card |
 | 2 | legacy | the Quadro K4200 (Kepler, 4 GB), the Tesla M10 (four Maxwell GPUs) and the Tesla P4 (Pascal): the driver that still serves each recorded (Kepler may need NVIDIA's legacy branch), whether `nvidia-legacy.toml` fits each or one needs a file of its own, `nvidia-legacy.toml` run and marked tested, every example on each |
@@ -511,6 +511,28 @@ demos.
 | 4 | mojo-device | DONE (2026-11-06, RTX 5060 Ti): device discovery lists Mojo with its API and GPU; the facade uses -2, the accelerate macro accepts a mojo prefix on kinds, and kernel/explain describe the chosen backend. Repeats keep the Mojo library loaded but still allocate/upload each call; OpenCL retains resident buffers. Device intervals use the pinned execution_time API around precompiled kernels, separately from wall/build time, with per-launch profiling overhead stated. All 13 source demos agree on CPU, OpenCL and Mojo, untiled and tile 8; CLI, facade, macro expansion and backend-switch regressions. Timing instrumentation awaits a Mac rerun. |
 | 5 | mojo-results | the demos and X_eTaL-ML's models through Mojo on the M1 Max (Metal) and, by the Arch lane, the RTX 5060 Ti (CUDA driver): `docs/mojo-results.md`, `docs/ml-results.md`, the README's results-by-GPU tables with a backend per row, the landing page; the series post's pipeline (X_eTaL source, lowered, Mojo, GPU) demonstrable on every demo with one command |
 
+
+### Saga 13 -- gpu-metal (planned 2026-12-02, the user: the M3 Pro's ray tracing)
+
+Goal: the ray tracer on the Apple M3 Pro, first as it runs today, then
+through Metal directly, then with the M3's ray-tracing hardware for
+the nearest-hit query, every path checked against the pinned
+evaluator. The design and its reasons are in `docs/apple-m3-pro.md`:
+the algorithm stays the RayTrace library's X_eTaL source; hardware
+intersection is a backend's realization of a recognized nearest-hit
+operation, chosen by a schedule's `intersect = "metal-rt"` and refused
+where the device lacks it, never a second renderer, a hand-written
+kernel or a language primitive. The OpenCL and Mojo paths are
+ordinary compute on Apple's GPUs and cannot reach that hardware. Every
+step runs on a Mac; nothing in it can be tested on the Arch machine.
+
+| # | Step slug | Delivers |
+| - | --------- | -------- |
+| 0 | m3-baseline | Saga 10's apple-m3-pro with the ray path: the M1 Max's ray commands on the M3 Pro, `docs/m3pro-ray-results.md` beside `m1max-ray-results.md` |
+| 1 | m3-profile | a 1280 by 512 render in Instruments' Metal System Trace: kernel times (Apple's OpenCL events omit them), launch gaps, CPU-GPU waits |
+| 2 | metal-backend | `components/metal`: XIR to Metal Shading Language and a host runtime (shared-storage buffers, pipelines cached in a binary archive, GPU timestamps), `--device metal:N`; the Accel demos and the 16 by 8 ray pair against the evaluator on the M1 Max and the M3 Pro |
+| 3 | metal-rt-query | (the design confirmed with the user first) the nearest-hit query as an XIR operation recognized from the library function, realized with an acceleration structure and an intersector under `intersect = "metal-rt"`; detection by `supportsRaytracing` and the GPU family, never by name |
+| 4 | metal-rt-results | the logo at two sizes and a larger mesh on OpenCL, Metal compute and Metal ray tracing, on the M1 Max and the M3 Pro: resident, cold and acceleration-structure build times, pixels against the evaluator |
 
 ## Live ray-tracing deliverables
 

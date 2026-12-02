@@ -387,6 +387,10 @@ example programs the GPU runs) and `docs/README.md` (the reference).
   logo takes 476 s on the Mac's CPU evaluator (8 strips in parallel, f64)
   and 0.21 s resident on its GPU (f32); glass is refused by Glass's 1e-10
   tolerances on a device without fp64 (RL11)
+- [Ray tracing on the Apple M3 Pro](docs/apple-m3-pro.md) -- the plan:
+  the existing path measured on the M3 Pro, then a Metal backend and the
+  M3's ray-tracing hardware for the nearest-hit query, each checked
+  against the evaluator (not yet run)
 - [Ray performance choices](docs/ray-performance.md) -- batching, resident
   sessions, frame concurrency and matched CPU/GPU measurement
 - [Ray integration status](docs/ray-integration.md) -- committed library

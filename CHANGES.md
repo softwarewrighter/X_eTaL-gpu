@@ -10,6 +10,10 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `release` milestone release, `chore` agentrail bookkeeping (step
 complete, saga archive).
 
+## 2026-12-01
+
+- 23:27 `plan` The Apple M3 Pro's ray tracing (the user): docs/apple-m3-pro.md (where the ray tracer runs on a Mac; what the M3 adds and what each feature needs here, Apple's figures labeled as claims; detection by Metal's GPU family and supportsRaytracing, never by name; the design for hardware intersection as a backend's realization of a recognized nearest-hit query under a schedule's `intersect = "metal-rt"`, to be confirmed; five steps; commands for Claude on the M3 Pro). plan.md: the M3 Pro's hardware row, Saga 10's apple-m3-pro extended to the ray path, Saga 13 gpu-metal. README and ray-performance.md link it. Nothing run on an M3 Pro yet.
+
 ## 2026-11-29
 
 - 11:46 `chore` Saga step xetal-bump-bcdd353 added and closed.
