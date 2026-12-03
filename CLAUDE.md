@@ -278,6 +278,24 @@ a safety net for what is not yet committed.
 
 <!-- agentrail:global:end -->
 
+## Before every commit and push: no compiler or clippy warnings
+
+Decided with the user (2026-12-02). Checks run at two speeds: fast
+ones before each commit, slow ones (the full gate, every golden, the
+pages) nightly or when a step closes, and a test failure those find
+may be fixed forward. Two checks are never deferred. Before any commit
+or push, in every Rust workspace the change touches (a component, a
+demo's or a page's web crate, a trainer, a tool):
+
+- `cargo build --all-targets` gives no warnings, and
+- `cargo clippy --all-targets --all-features -- -D warnings` passes.
+
+A warning is fixed, never silenced (no `#[allow]`), before the commit
+is made, whoever caused it. When a new Rust release brings new
+warnings into code that was clean, making the build and clippy clean
+again is the first commit, before any other work. A commit made over
+a warning is a mistake to fix at once, not a later cleanup.
+
 <!-- X_eTaL-gpu repo-specific policy below: keep it OUTSIDE the
      agentrail markers so `agentrail instructions apply` never
      overwrites it. AGENTS.md is a symlink to this file; never edit
