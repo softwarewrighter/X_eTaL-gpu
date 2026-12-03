@@ -296,6 +296,12 @@ warnings into code that was clean, making the build and clippy clean
 again is the first commit, before any other work. A commit made over
 a warning is a mistake to fix at once, not a later cleanup.
 
+`just warnings` runs both checks over every Cargo workspace here (or
+those under the directories named). The Rust version is pinned in
+`rust-toolchain.toml`; after `rustup update`, `just toolchain-bump`
+moves it and runs the check, and the move is its own commit, with any
+fixes it needs (docs/toolchain.md).
+
 <!-- X_eTaL-gpu repo-specific policy below: keep it OUTSIDE the
      agentrail markers so `agentrail instructions apply` never
      overwrites it. AGENTS.md is a symlink to this file; never edit

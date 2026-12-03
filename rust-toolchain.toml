@@ -1,0 +1,8 @@
+# The Rust this repository is built and checked with. rustup reads it
+# in every directory below this one. After `rustup update`, move it
+# with `just toolchain-bump` (docs/toolchain.md).
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"
