@@ -1,0 +1,1 @@
+X_eTaL-shaders' GP8 landed: lower_function_in and lower-function --function lower a function of a program file with its values, helpers, neighbor libraries and .xtlm macros; caller-supplied libraries. Gate green with RUST_TEST_THREADS=1 (the Mojo runtime crashes under parallel tests, before this too: step 069). X_eTaL-shaders re-pins GPU_COMMIT to use it.
