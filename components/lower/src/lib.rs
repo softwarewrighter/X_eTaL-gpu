@@ -45,6 +45,7 @@ fn region_stack<T: Send>(work: impl FnOnce() -> Result<T> + Send) -> Result<T> {
 }
 use xetal_ir::{Expr, Item, Kind, Param};
 use xetal_lex::Number;
+pub use xetal_macro::{FsLibraries, Libraries};
 
 /// What a program prints, in order: a value the device computes, or
 /// text the evaluator printed for a statement outside the subset.
@@ -240,26 +241,62 @@ fn lower_source_regions_inner(name: &str, src: &str, dir: &Path, regions: bool) 
 
 /// Lower one function, given as its source text (`{ x w -> ... }`), for
 /// arguments of the given types: the function is defined as `u:a_ccel`
-/// in a program of its own (so its libraries resolve from `dir` and
-/// `XETAL_PATH`), applied to one input per parameter, and its result
-/// is the program's output. This is what the gpu extension runs for
-/// `gp:a_ccel<`: the arguments' shapes are known when they are bound,
-/// so the lowering is specialized to them (and cached by the caller).
+/// in a program of its own, after the imports `uses` (its libraries are
+/// found in `dir`, then on `XETAL_PATH`), applied to one input per
+/// parameter, and its result is the program's output. This is what the
+/// gpu extension runs for `gp:a_ccel<`: the arguments' shapes are known
+/// when they are bound, so the lowering is specialized to them (and
+/// cached by the caller). A function some file defines is lowered by
+/// [`lower_function_in`].
 pub fn lower_function(function: &str, params: &[(String, Ty)], dir: &Path, uses: &str) -> Result<Lowered> {
     lower_function_regions(function, params, dir, uses, false)
 }
 
 /// Lower an array function with structured device loops and dynamic each.
 pub fn lower_function_regions(function: &str, params: &[(String, Ty)], dir: &Path, uses: &str, regions: bool) -> Result<Lowered> {
+    let source = Source {
+        file: &dir.join("gp:a_ccel<"),
+        text: uses,
+        libraries: &FsLibraries::from_env(),
+    };
+    lower_function_in(&source, function, params, regions)
+}
+
+/// A program a function is lowered in: the text of `file`, and where
+/// its libraries are found.
+#[derive(Clone, Copy)]
+pub struct Source<'a> {
+    /// The file the text is from: an import is looked for beside it
+    /// first, `[]N_GET` reads relative to its directory, and errors
+    /// name it. The file itself is not read.
+    pub file: &'a Path,
+    /// The program: imports, macro calls, definitions, values.
+    pub text: &'a str,
+    /// Where a library that is not beside the file is found:
+    /// [`FsLibraries::from_env`] searches `XETAL_PATH`.
+    pub libraries: &'a (dyn Libraries + Sync),
+}
+
+/// Lower a function of a program for arguments of the given types.
+/// `function` is an expression read at the end of the program: the name
+/// of a function it defines (`u:s_hade`, `h:f_all`) or a lambda using
+/// them. The program's imports bring their macros, and the top-level
+/// values the function uses are computed by the program lowered; one
+/// outside the subset is an error (nothing is handed to the evaluator).
+/// What the program prints, and values the function does not use, are
+/// left out. `regions` as in [`lower_function_regions`].
+pub fn lower_function_in(source: &Source, function: &str, params: &[(String, Ty)], regions: bool) -> Result<Lowered> {
     if regions {
-        region_stack(|| lower_function_regions_inner(function, params, dir, uses, regions))
+        region_stack(|| lower_function_inner(source, function, params, regions))
     } else {
-        lower_function_regions_inner(function, params, dir, uses, regions)
+        lower_function_inner(source, function, params, regions)
     }
 }
-fn lower_function_regions_inner(function: &str, params: &[(String, Ty)], dir: &Path, uses: &str, regions: bool) -> Result<Lowered> {
-    let src = format!("{uses}\nu:a_ccel := {function}\n");
-    let loaded = xetal_program::load("gp:a_ccel<", &src).map_err(|d| Error(format!("{}: {}", d.code, d.message)))?;
+fn lower_function_inner(source: &Source, function: &str, params: &[(String, Ty)], regions: bool) -> Result<Lowered> {
+    let src = format!("{}\nu:a_ccel := {function}\n", source.text);
+    let loaded = xetal_program::load_with(&source.file.to_string_lossy(), &src, source.libraries)
+        .map_err(|d| Error(format!("{}: {}", d.code, d.message)))?;
+    let dir = source.file.parent().unwrap_or(Path::new(""));
     let mut t = Translator {
         regions,
         predicate: None,
@@ -279,19 +316,21 @@ fn lower_function_regions_inner(function: &str, params: &[(String, Ty)], dir: &P
         files_read: Vec::new(),
     };
     for item in &loaded.program.items {
-        match item {
-            Item::Def { name, value } => {
-                t.globals.insert(name.clone(), value.clone());
-            }
-            Item::Eval(_) | Item::Let { .. } | Item::Set { .. } => {}
+        if let Item::Def { name, value } = item {
+            t.globals.insert(name.clone(), value.clone());
         }
     }
     let Some(def) = t.globals.get("u:a_ccel").cloned() else {
         return err("the function did not define itself (is it `{ x -> ... }`?)");
     };
-    let mut f = t.eval(&def, &Env::default())?;
-    for (name, ty) in params {
-        let id = t.push(name, Some(ty.clone()), Op::Input)?;
+    // The inputs first, so that each keeps its parameter's name.
+    let inputs = params
+        .iter()
+        .map(|(name, ty)| t.push(name, Some(ty.clone()), Op::Input))
+        .collect::<Result<Vec<_>>>()?;
+    let top = t.top_values(&def, &loaded.program.items)?;
+    let mut f = t.eval(&def, &top)?;
+    for id in inputs {
         f = t.apply(f, V::Node(id))?;
     }
     match f {
@@ -648,6 +687,46 @@ impl Translator {
         self.names = names;
         self.expressions.retain(|_, id| id.0 < n);
         self.used_names = self.program.values.iter().map(|v| v.name.clone()).collect();
+    }
+
+    /// The top-level values `def` uses, directly or through the
+    /// definitions and values it names, bound in the program's order.
+    fn top_values(&mut self, def: &Expr, items: &[Item]) -> Result<Env> {
+        let values: HashMap<&str, &Expr> = items
+            .iter()
+            .filter_map(|item| match item {
+                Item::Let { name, value, .. } => Some((name.as_str(), value)),
+                _ => None,
+            })
+            .collect();
+        let (mut used, mut named) = (HashSet::new(), HashSet::new());
+        let mut pending = vec![def];
+        while let Some(e) = pending.pop() {
+            let (mut free, mut globals) = (HashSet::new(), HashSet::new());
+            constant::pure(e, &HashSet::new(), &mut free, &mut globals);
+            for name in free {
+                pending.extend(values.get(name.as_str()).filter(|_| !used.contains(&name)));
+                used.insert(name);
+            }
+            for name in globals {
+                pending.extend(self.globals.get(&name).filter(|_| !named.contains(&name)));
+                named.insert(name);
+            }
+        }
+        for item in items {
+            match item {
+                Item::Let { name, value, .. } if used.contains(name) => {
+                    let top = self.top.clone();
+                    let v = self.eval(value, &top).map_err(|e| Error(format!("{name}: {}", e.0)))?;
+                    self.top = top.bind(name, v);
+                }
+                Item::Set { name, .. } if used.contains(name) => {
+                    return err(format!("{name}!: a variable that changes is outside the subset"));
+                }
+                _ => {}
+            }
+        }
+        Ok(self.top.clone())
     }
 
     /// A static array written into the program as a constant.

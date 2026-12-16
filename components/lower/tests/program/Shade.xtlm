@@ -1,0 +1,4 @@
+## The macros beside the test library.
+
+## Twice the expression e.
+m:t_wice< := { @ e -> "(2.0 * (" c_at e c_at "))" }

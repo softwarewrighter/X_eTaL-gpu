@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Lint every X_eTaL file of this repository with the pinned xetal's
 # linter (X_eTaL Saga 40): each library's source, tests and demos, and
-# the gpu extension's facade, tests and demos. The lints that warn by
+# the gpu extension's facade, tests and demos, and the lowering's test
+# program. The lints that warn by
 # default are denied here, so a finding fails the gate; a file allows
 # one with a `# lint: allow NAME` comment saying why.
 #   scripts/lint-libs.sh
@@ -19,7 +20,8 @@ export XETAL_PATH="$ray:$libs:$root/extensions/gpu/lib:$root/work/xetal-extensio
 deny=(-D correctness -D suspicious -D complexity -D style -D deprecated)
 fail=0; n=0
 for f in libs/*/src/*.xtl libs/*/src/*.xtlm libs/*/tests/*.xtl libs/*/demos/*.xtl \
-         extensions/gpu/lib/*.xtl extensions/gpu/lib/*.xtlm extensions/gpu/tests/*.xtl extensions/gpu/demos/*.xtl ml/*.xtl examples/ray/*.xtl; do
+         extensions/gpu/lib/*.xtl extensions/gpu/lib/*.xtlm extensions/gpu/tests/*.xtl extensions/gpu/demos/*.xtl ml/*.xtl examples/ray/*.xtl \
+         components/lower/tests/program/*.xtl components/lower/tests/program/*.xtlm; do
   [ -e "$f" ] || continue
   n=$((n + 1))
   allow=()

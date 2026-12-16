@@ -26,7 +26,8 @@ usage: xetal-gpu COMMAND FILE [OPTIONS]
   FILE is an .xir program, or an .xtl program lowered from X_eTaL source first
   (its libraries beside it and on XETAL_PATH; the twins' oracle is the evaluator)
   lower FILE.xtl                 the XIR program the X_eTaL source lowers to
-  lower-function FILE --param NAME:TYPE[:DIMS]... [--uses IMPORTS] [--regions]
+  lower-function FILE --param NAME:TYPE[:DIMS]... [--uses IMPORTS | --function NAME] [--regions]
+                                 one function: FILE holds its text, or is a program that defines NAME (u:n_ame)
   check FILE.xir                 parse and check: every value with its type
   devices                        OpenCL devices (opencl:N) and the default Mojo GPU
   run FILE.xir [--device cpu|opencl:N|mojo] [SCHEDULE]   run; each output printed as xetal prints it
@@ -92,6 +93,7 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
             let file = args.get(1).ok_or_else(|| Error("lower-function requires FILE".into()))?;
             let mut params = Vec::new();
             let mut uses = String::new();
+            let mut function: Option<&String> = None;
             let mut i = 2;
             while i < args.len() {
                 match args[i].as_str() {
@@ -103,6 +105,10 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
                             .get(i + 1)
                             .cloned()
                             .ok_or_else(|| Error("--uses requires library imports".into()))?;
+                        i += 2;
+                    }
+                    "--function" => {
+                        function = Some(args.get(i + 1).ok_or_else(|| Error("--function requires a name".into()))?);
                         i += 2;
                     }
                     "--param" => {
@@ -141,13 +147,25 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
             }
             let path = std::path::Path::new(file);
             let source = std::fs::read_to_string(path).map_err(|e| Error(e.to_string()))?;
-            let lowered = xetal_gpu_lower::lower_function_regions(
-                &source,
-                &params,
-                path.parent().unwrap_or_else(|| std::path::Path::new(".")),
-                &uses,
-                regions,
-            )?;
+            let lowered = match function {
+                Some(_) if !uses.is_empty() => {
+                    return Err(Error(
+                        "--uses is for a function's text: with --function, FILE's own imports are used".into(),
+                    ));
+                }
+                Some(name) => {
+                    let program = xetal_gpu_lower::Source {
+                        file: path,
+                        text: &source,
+                        libraries: &xetal_gpu_lower::FsLibraries::from_env(),
+                    };
+                    xetal_gpu_lower::lower_function_in(&program, name, &params, regions)?
+                }
+                None => {
+                    let dir = path.parent().unwrap_or_else(|| std::path::Path::new("."));
+                    xetal_gpu_lower::lower_function_regions(&source, &params, dir, &uses, regions)?
+                }
+            };
             println!("{}", text::print(&lowered.program));
             Ok(())
         }

@@ -135,11 +135,41 @@ cache.
 `lower_function(text, params, dir, uses)` lowers one function given
 as its source (`{ x w -> ... }`) for arguments of the given types:
 the function is defined as `u:a_ccel` in a program of its own with
-the imports `uses` (the calling file's `u_se<` lines), applied to one
+the imports `uses` (the calling file's `u_se<` lines; its libraries
+are found in `dir`, then on `XETAL_PATH`), applied to one
 input per parameter, and its result is the program's output. This is
 what the gpu extension runs for `gp:a_ccel<`: the arguments' shapes
 are known when they are bound, so the lowering is specialized to
 them and cached by the runner per set of types.
+
+## A function a program defines
+
+`lower_function_in(source, function, params, regions)` lowers a
+function of a program file where it stands. A `Source` is the `file`
+the text is from, the `text`, and the `libraries` to search:
+
+```rust
+let source = Source {
+    file: path,                             // imports are found beside it first
+    text: &text,                            // the whole program, as written
+    libraries: &FsLibraries::from_env(),    // then here (XETAL_PATH)
+};
+let lowered = lower_function_in(&source, "u:l_ambert", &params, true)?;
+```
+
+`function` is the name of a function the program defines (`u:`, `h:`)
+or a lambda using its names. The function reaches the program's other
+definitions, the libraries beside the file and the macros stored with
+them (`.xtlm`), and the top-level values it uses, its libraries'
+private ones included. The program gets one input per parameter, in
+order and before every other value, under the parameter's name. What
+the program prints and the values the function does not use are left
+out. A value it uses that is outside the subset is an error naming
+the value: nothing here is handed to the evaluator. `file` is not
+read, so the text may be an editor's, and `libraries` may be any
+`Libraries` (it must be `Sync`, as `regions` lowers on a thread), such
+as ones held in a browser. A library file (`l:` names) is not a
+program: import it and name its export.
 
 ## Checked
 

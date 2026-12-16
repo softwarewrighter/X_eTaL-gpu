@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+## A program for the lowering's tests (tests/in_program.rs): a function
+## of it, lowered on its own, reaches its values and its helper, and the
+## library and the macros stored beside it.
+"sh:" u_se< "Shade"
+
+ambient := 0.15
+(low, high) := (0.0, 1.0)
+diffuse := high - ambient
+## A value the lowered function does not use, outside the subset.
+unused := w_here 1 0 1
+
+h:c_lamp := { x -> low m_ax high m_in x }
+
+## Diffuse light: n and l unit vectors, c the surface's color.
+u:l_ambert := { n l c ->
+  lit := h:c_lamp @ sh:t_wice< "sh:h_alf n sh:d_ot l"
+  c * ambient + diffuse * lit
+}
+
+unused
+n := 0.0 0.6 0.8
+l := 0.0 0.0 1.0
+c := 0.9 0.5 0.1
+u:s_hade := n u:l_ambert l
+u:s_hade c

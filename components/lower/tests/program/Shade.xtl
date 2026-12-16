@@ -1,0 +1,10 @@
+## The library beside the test program.
+
+## A private value of the library.
+h:half := 0.5
+
+## The dot product of two vectors.
+l:d_ot := { a b -> '+ r_/ a * b }
+
+## Half of x.
+l:h_alf := { x -> h:half * x }

@@ -10,6 +10,11 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `release` milestone release, `chore` agentrail bookkeeping (step
 complete, saga archive).
 
+## 2026-12-16
+
+- 15:31 `fix` scripts/check-warnings.sh runs on the Mac's bash 3.2, where an empty skip list was an unbound variable and nothing was checked.
+- 15:31 `feat` A function of a program file can be lowered on its own (X_eTaL-shaders' ask GP8, landed): `lower_function_in(Source { file, text, libraries }, function, params, regions)` in components/lower, and `xetal-gpu lower-function FILE --function NAME`. It reaches the program's `u:` and `h:` definitions, the libraries beside the file and their `.xtlm` macros, from any directory, with the libraries given by the caller (a browser's, for one). The top-level values the function uses are now lowered too, a library's private ones included; until now each was "not bound". `lower_function` and `lower_function_regions` keep their signatures and now find libraries in `dir`, as documented, not in the current directory. Builds on X_eTaL c8b09e7a (X_eTaL-shaders' pin) as well as bcdd353.
+
 ## 2026-12-02
 
 - 19:46 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. `just warnings` passes at 1.100.1.

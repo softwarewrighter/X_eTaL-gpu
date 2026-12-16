@@ -93,6 +93,14 @@ exposes the existing typed-function lowering API. Parameters remain runtime
 inputs, rather than numeric file reads that can fold into constants. DIMS
 is comma-separated; omit it for a scalar. No language syntax is added.
 
+FILE holds the function's text alone, or with `--function NAME` it is a
+program that defines NAME; its own imports, macros and values are used:
+
+```bash
+xetal-gpu lower-function components/lower/tests/program/main.xtl \
+    --function u:l_ambert --param n:f64:3 --param l:f64:3 --param c:f64:3
+```
+
 `run FILE.xir --bind frameStart=0 --repeat 31 --advance frameStart=6
 --save-repeats DIR --device opencl:0 --time` prepares a scene once, advances
 the bound scalar Int by six between executions, uploads only changed

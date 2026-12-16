@@ -13,6 +13,7 @@ path = "src/lib.rs"
 [dependencies]
 xetal-gpu-xir = { path = "../xir" }
 xetal-program = { path = "../../work/xetal/components/macro/crates/xetal-program" }
+xetal-macro = { path = "../../work/xetal/components/macro/crates/xetal-macro" }
 xetal-core = { path = "../../work/xetal/components/core/crates/xetal-core" }
 xetal-ir = { path = "../../work/xetal/components/core/crates/xetal-ir" }
 xetal-base = { path = "../../work/xetal/components/base/crates/xetal-base" }

@@ -10,7 +10,9 @@ fn expr(kind: Kind) -> Expr {
         kind,
     }
 }
-fn pure(e: &Expr, locals: &HashSet<String>, free: &mut HashSet<String>, globals: &mut HashSet<String>) -> bool {
+/// Whether `e` is free of effects; the variables it takes from outside
+/// and the definitions it names are collected, all of them either way.
+pub(super) fn pure(e: &Expr, locals: &HashSet<String>, free: &mut HashSet<String>, globals: &mut HashSet<String>) -> bool {
     match &e.kind {
         Kind::Var(n) => {
             if !locals.contains(n) {
@@ -24,7 +26,7 @@ fn pure(e: &Expr, locals: &HashSet<String>, free: &mut HashSet<String>, globals:
         }
         Kind::Prim(n) => !n.ends_with('!') && (!n.starts_with("[]") || n == "[]P_ANIC"),
         Kind::Lit(_) | Kind::Str(_) | Kind::Unit | Kind::NoMatch => true,
-        Kind::Array(v) | Kind::Tuple(v) => v.iter().all(|e| pure(e, locals, free, globals)),
+        Kind::Array(v) | Kind::Tuple(v) => v.iter().fold(true, |ok, e| pure(e, locals, free, globals) & ok),
         Kind::Proj { tuple, .. } => pure(tuple, locals, free, globals),
         Kind::Axes { f, .. } => pure(f, locals, free, globals),
         Kind::Lam { param, body, .. } => {
@@ -37,16 +39,20 @@ fn pure(e: &Expr, locals: &HashSet<String>, free: &mut HashSet<String>, globals:
         Kind::Let { name, value, body, rec } => {
             let mut scope = locals.clone();
             scope.insert(name.clone());
-            pure(value, if *rec { &scope } else { locals }, free, globals) && pure(body, &scope, free, globals)
+            pure(value, if *rec { &scope } else { locals }, free, globals) & pure(body, &scope, free, globals)
         }
-        Kind::App(a, b) => pure(a, locals, free, globals) && pure(b, locals, free, globals),
+        Kind::App(a, b) => pure(a, locals, free, globals) & pure(b, locals, free, globals),
         Kind::App2 { f, left, right } => {
-            pure(f, locals, free, globals) && pure(left, locals, free, globals) && pure(right, locals, free, globals)
+            pure(f, locals, free, globals) & pure(left, locals, free, globals) & pure(right, locals, free, globals)
         }
         Kind::If { cond, then, other } => {
-            pure(cond, locals, free, globals) && pure(then, locals, free, globals) && pure(other, locals, free, globals)
+            pure(cond, locals, free, globals) & pure(then, locals, free, globals) & pure(other, locals, free, globals)
         }
-        Kind::Set { .. } => false,
+        Kind::Set { value, body, .. } => {
+            pure(value, locals, free, globals);
+            pure(body, locals, free, globals);
+            false
+        }
     }
 }
 

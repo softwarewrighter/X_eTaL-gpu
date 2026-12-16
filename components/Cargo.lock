@@ -900,6 +900,7 @@ dependencies = [
  "xetal-gpu-xir",
  "xetal-ir",
  "xetal-lex",
+ "xetal-macro",
  "xetal-program",
  "xetal-step",
  "xetal-value",
