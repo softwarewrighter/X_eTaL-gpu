@@ -31,7 +31,7 @@ workspaces() {
     done | sed "s|^$root/||; s|^\./||" | sort -u
 }
 skipped() {
-    local w; for w in "${skip[@]}"; do [[ "$1" == "$w"* ]] && return 0; done; return 1
+    local w; for w in ${skip[@]+"${skip[@]}"}; do [[ "$1" == "$w"* ]] && return 0; done; return 1
 }
 found=0
 report() { # workspace, label, cargo output
