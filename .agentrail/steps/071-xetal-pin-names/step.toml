@@ -1,7 +1,7 @@
 number = 71
 slug = "xetal-pin-names"
 status = "pending"
-description = "Move the X_eTaL pin (XETAL_COMMIT) from bcdd353 to its main at or after 45411..."
+description = "Waits for X_eTaL-libraries' RL12 (docs/xetal-libraries-ask.md): the underline..."
 role = "production"
 context_files = []
 created_at = "2026-12-17T08:34:33"

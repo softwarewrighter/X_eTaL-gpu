@@ -697,3 +697,41 @@ f64 default unchanged, so the same Glass functions validate on devices
 without fp64. This is the library instance of G13's tolerance-literal
 lint in `docs/xetal-asks.md`. Until it lands, glass renders are f64
 only, and the Apple column of the glass benchmark stays empty.
+
+## RL12: the underline rename without RL7, for the GPU pin
+
+Status: requested here on 2026-12-17 (the user chose this route), not
+acknowledged upstream. Intended owner: X_eTaL-libraries. No language
+change and no new function: one commit, on a branch or a tag.
+
+Why: X_eTaL from 454116e8 (D253) makes a function name underlined on a
+later letter error[bad-name]. This repository pins X_eTaL-libraries at
+8bd438d, where `libs/RayTrace/src/RayTrace.xtl` (lines 147 and 472)
+and `libs/Glass/src/Glass.xtl` (lines 90, 225, 297 and 410) still say
+`step_`, so this repository cannot move its X_eTaL pin past bcdd353.
+Every commit of X_eTaL-libraries with the rename (e7cfcfd and later)
+also has RL7, whose nearest-hit query `h:n_earest`
+(`libs/RayTrace/src/RayTrace.xtl` line 176 at 891cc1b) compacts rays
+with `candidates r_eplicate ids`, an array whose size depends on the
+data. The GPU lowering has only shapes known before the device runs,
+so it refuses it: with plain lowering "a device guard requires a
+static-message panic branch", with `--regions` "`r_eplicate` is outside
+the subset the device runs" (tried 2026-12-17 with X_eTaL 07321c2 and
+891cc1b, the rebinding test in `components/cli/tests/ray_inputs.rs`).
+The ray tracing on the GPU would stop.
+
+Request: a commit whose parent is 8bd438d and which makes only the
+renames of e7cfcfd (Glass, RayTrace, Scene, Random and the RayTrace
+tests: `step_`, `sample_`, `light_`, `compare_`, `tri_`, `ball_`,
+`round_`, `hit_` and the rest) with the presentation manifests'
+digests re-recorded as e7cfcfd did, pushed as a branch (for example
+`gpu/8bd438d-underline`) or a tag, so its commit stays fetchable.
+
+Test here: pin it with X_eTaL 07321c2 or later; `just gate`, the ray
+checks (`scripts/ray-check-cpu.sh`) and the rebinding, glass and
+regions tests must pass unchanged, as with 8bd438d.
+
+What it does not replace: RL10, a nearest-hit query with only fixed
+shapes beside the CPU's culling, is still the way to adopt RL7 and
+later here. RL12 only lets the language pin move meanwhile, and goes
+when RL10 lands.
