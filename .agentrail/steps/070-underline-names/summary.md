@@ -1,0 +1,1 @@
+step_, face_, batch_ and a test's branch_ renamed; the recorded samples lower to the same XIR and print the same mesh; hashes as rendered kept and checked. Pin move is step 071, together with X_eTaL-libraries' pin.

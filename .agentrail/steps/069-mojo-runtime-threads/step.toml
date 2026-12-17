@@ -1,8 +1,9 @@
 number = 69
 slug = "mojo-runtime-threads"
-status = "pending"
+status = "completed"
 description = "The Mojo backend crashes when several threads use it at once (found 2026-12-1..."
 role = "production"
 context_files = []
 created_at = "2026-12-16T15:31:55"
-commits = []
+completed_at = "2026-12-17T12:39:37"
+commits = ["71520707bc8eea1b93d7938a43fab3e209f5033d"]
