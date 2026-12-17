@@ -79,7 +79,7 @@ backend, and every result names its backend.
   stages, with intermediate buffers carrying values between them.
 - **The ABI.** The generated file exports `xir_init` (the Mojo
   runtime, 1 when the build targets a GPU), `xir_device_info`
-  (`api=metal;name=Apple M1 Max`) and `xir_run(inputs, outputs, kernels_ms)`: the
+  (`api=metal;name=Apple M1 Max`) and `xir_run(inputs, outputs, kernels_ms, why, cap)`: the
   program's inputs in order, then the constants the host uploads
   (every constant with more than one written item, so a weight matrix
   is never source text), host pointers to `f64` Float, `i64` Int, and
@@ -88,6 +88,10 @@ backend, and every result names its backend.
   retain every bit when the schedule selects i64. A build is cached
   under `work/mojo-cache/` by the source's hash and the compiler, so a
   program builds once (about 2.6 s on the M1 Max) and loads after.
+- **Errors.** When the device fails, `xir_device_info` and `xir_run`
+  write Mojo's message into a buffer of the host's, and the error
+  names the library and gives it (nothing is printed to standard
+  output).
 - **The gathers and top-k** (2026-10-26): a lookup reads its position from
   the positions' buffer (from 1, clamped on the device, since a device
   cannot refuse; a bound input's stray position is refused by the host
@@ -107,6 +111,60 @@ backend, and every result names its backend.
 - **Nothing refused.** Every operation of the IR is taken now;
   `tests/expected/refused.txt` is empty and stays pinned so a new IR
   operation the emitter lacks shows there.
+
+## Threads, and finding a crash in Mojo's runtime
+
+**One call at a time.** Mojo's `DeviceContext` is not safe to use from
+several threads at once, even through separate libraries: the process
+dies with SIGSEGV, SIGTRAP or SIGABRT inside `libAsyncRTMojoBindings`
+or Metal. So every call into a generated library (load, init, device
+info, run, unload) holds one lock of the process (`src/calls.rs`).
+Callers may use any number of threads; their runs take turns, and a
+run's time does not count the wait. Separate processes are unaffected.
+Another copy of Mojo's runtime in the same process, outside this
+crate, is not covered.
+
+Measured on the Apple M1 Max (Mojo of `MOJO_VERSION`
+26.7.0.dev2026101305, 2026-12-17), 25 processes of 8 threads, 10
+rounds each:
+
+| Calls the threads repeat | Calls that take the lock | Processes that crashed |
+| --- | --- | --- |
+| load, init, info, run, unload | all (the default) | 0 of 25 |
+| the same | none | 13 of 25 |
+| init alone | none | 0 of 25 |
+| info (opens the device) | none | 13 of 25 |
+| info, the device opened once before | none | 0 of 25 |
+| run | none | 20 of 25 |
+| run, the device opened once before | none | 12 of 25 |
+| load, init, info, run, unload | info and run only | 0 of 25 |
+
+So two things race: the first opening of the device, and running.
+Opening it once at the start would cure only the first. NVIDIA has not
+been measured.
+
+**The tools.** For the next crash, or to see whether a new Mojo still
+needs the lock:
+
+- `XETAL_GPU_MOJO_TRACE=1` before any command writes a line as each
+  call starts (`>`) and ends (`<`): time, thread, call, library. The
+  lines get past the test harness's capture, so after a crash the
+  calls with no end are the ones that were running.
+- `just mojo-stress` makes the table's rows: it runs the calls in
+  processes of its own, checks the answers, and prints each crashed
+  process's signal, the calls running and what Mojo said. Options:
+  `--calls`, `--threads`, `--rounds`, `--processes`, `--shared`,
+  `--warm`, `--serialize LIST`, `--trace`.
+- `just mojo-crash` runs the same under `lldb` until it crashes, and
+  prints the crashed thread's backtrace; every thread's goes to
+  `work/mojo-crash.txt`.
+- `XETAL_GPU_MOJO_SERIALIZE` names the calls that take the lock (`all`,
+  `none`, or some of `load,init,info,run,unload`). Anything but `all`
+  can crash: it is for these experiments only.
+
+A library is built beside its place in the cache and moved there
+whole, so threads and processes that build the same program at once
+never load half of it.
 
 ## Checked
 

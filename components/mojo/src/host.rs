@@ -8,10 +8,12 @@ use std::ffi::c_void;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use xetal_gpu_xir::{Array, Checked, Data, Scalar, Shape};
 
+use crate::calls::{start, Call};
 use crate::{Abi, Error, Result};
 
 /// The repository root above the running tool (the directory holding
@@ -82,13 +84,19 @@ pub fn build(mojo: &Path, source: &str, name: &str) -> Result<(PathBuf, Duration
     }
     std::fs::create_dir_all(&dir).map_err(|e| Error(format!("{}: {e}", dir.display())))?;
     let src = dir.join(format!("{name}.mojo"));
-    std::fs::write(&src, source).map_err(|e| Error(format!("{}: {e}", src.display())))?;
-    let start = Instant::now();
+    // Built beside its place and moved there whole, so that another thread
+    // or process never loads a library half written.
+    static BUILDS: AtomicUsize = AtomicUsize::new(0);
+    let part = dir.join(format!("{}-{}.part", std::process::id(), BUILDS.fetch_add(1, Ordering::Relaxed)));
+    std::fs::write(&part, source)
+        .and_then(|()| std::fs::rename(&part, &src))
+        .map_err(|e| Error(format!("{}: {e}", src.display())))?;
+    let begun = Instant::now();
     let output = Command::new(mojo)
         .arg("build")
         .arg(&src)
         .args(["--emit", "shared-lib", "-o"])
-        .arg(&lib)
+        .arg(&part)
         .output()
         .map_err(|e| {
             Error(format!(
@@ -99,33 +107,61 @@ pub fn build(mojo: &Path, source: &str, name: &str) -> Result<(PathBuf, Duration
     let stderr = String::from_utf8_lossy(&output.stderr);
     let noise: Vec<&str> = stderr.lines().filter(|l| !l.contains("Crashpad") && !l.trim().is_empty()).collect();
     if !output.status.success() {
+        let _ = std::fs::remove_file(&part);
         return Err(Error(format!("mojo build failed on {}:\n{}", src.display(), noise.join("\n"))));
     }
-    Ok((lib, start.elapsed()))
+    std::fs::rename(&part, &lib).map_err(|e| Error(format!("{}: {e}", lib.display())))?;
+    Ok((lib, begun.elapsed()))
 }
 
 type InitFn = unsafe extern "C" fn() -> i32;
 type InfoFn = unsafe extern "C" fn(*mut u8, i64) -> i64;
-type RunFn = unsafe extern "C" fn(*const *const c_void, *const *mut c_void, *mut f64) -> i32;
+type RunFn = unsafe extern "C" fn(*const *const c_void, *const *mut c_void, *mut f64, *mut u8, i64) -> i32;
 
 /// A built program, loaded.
 pub struct Library {
-    lib: libloading::Library,
+    /// Some until it drops.
+    lib: Option<libloading::Library>,
+    /// The file's name, for the trace and messages.
+    name: String,
+}
+
+impl Drop for Library {
+    fn drop(&mut self) {
+        let _running = start(Call::Unload, &self.name);
+        drop(self.lib.take());
+    }
+}
+
+/// The text a library left in `buf`, up to its first zero.
+fn message(buf: &[u8]) -> String {
+    let n = buf.iter().position(|b| *b == 0).unwrap_or(buf.len());
+    let text = String::from_utf8_lossy(&buf[..n]).trim().to_string();
+    if text.is_empty() {
+        "no reason given".into()
+    } else {
+        text
+    }
 }
 
 impl Library {
     pub fn load(path: &Path) -> Result<Library> {
+        let name = path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        let running = start(Call::Load, &name);
         let lib = unsafe { libloading::Library::new(path) }.map_err(|e| Error(format!("dlopen {}: {e}", path.display())))?;
-        Ok(Library { lib })
+        drop(running);
+        Ok(Library { lib: Some(lib), name })
     }
 
     fn sym<T>(&self, name: &[u8]) -> Result<libloading::Symbol<'_, T>> {
-        unsafe { self.lib.get(name) }.map_err(|e| Error(format!("symbol {}: {e}", String::from_utf8_lossy(name))))
+        let lib = self.lib.as_ref().expect("loaded until it drops");
+        unsafe { lib.get(name) }.map_err(|e| Error(format!("symbol {}: {e}", String::from_utf8_lossy(name))))
     }
 
     /// 1 when the build targets a GPU, 0 otherwise.
     pub fn init(&self) -> Result<i32> {
         let f: libloading::Symbol<InitFn> = self.sym(b"xir_init")?;
+        let _running = start(Call::Init, &self.name);
         Ok(unsafe { f() })
     }
 
@@ -133,9 +169,11 @@ impl Library {
     pub fn device_info(&self) -> Result<String> {
         let f: libloading::Symbol<InfoFn> = self.sym(b"xir_device_info")?;
         let mut buf = vec![0u8; 512];
+        let running = start(Call::Info, &self.name);
         let n = unsafe { f(buf.as_mut_ptr(), buf.len() as i64) };
+        drop(running);
         if n < 0 {
-            return Err(Error("the library could not open a device (DeviceContext failed)".into()));
+            return Err(Error(format!("{}: no device opened: {}", self.name, message(&buf))));
         }
         Ok(String::from_utf8_lossy(&buf[..n as usize]).into_owned())
     }
@@ -189,10 +227,22 @@ impl Library {
         let f: libloading::Symbol<RunFn> = self.sym(b"xir_run")?;
         let in_ptrs: Vec<*const c_void> = ins.iter().map(HostArray::ptr).collect();
         let out_ptrs: Vec<*mut c_void> = outs.iter_mut().map(HostArray::mut_ptr).collect();
-        let start = Instant::now();
         let mut kernels_ms = 0.0;
-        let rc = unsafe { f(in_ptrs.as_ptr(), out_ptrs.as_ptr(), &mut kernels_ms) };
-        let took = start.elapsed();
+        let mut why = vec![0u8; 1024];
+        let running = start(Call::Run, &self.name);
+        // After the lock: waiting for another thread is not this run's time.
+        let begun = Instant::now();
+        let rc = unsafe {
+            f(
+                in_ptrs.as_ptr(),
+                out_ptrs.as_ptr(),
+                &mut kernels_ms,
+                why.as_mut_ptr(),
+                why.len() as i64,
+            )
+        };
+        let took = begun.elapsed();
+        drop(running);
         if rc >= 1000 {
             if let Some(value) = checked.program.values.get((rc - 1000) as usize) {
                 if let xetal_gpu_xir::Op::Guard { message, .. } = &value.op {
@@ -201,7 +251,7 @@ impl Library {
             }
         }
         if rc != 0 {
-            return Err(Error(format!("xir_run returned {rc} (the device failed; its message is above)")));
+            return Err(Error(format!("{}: the device failed ({rc}): {}", self.name, message(&why))));
         }
         let mut arrays = Vec::new();
         for (o, items) in abi.outputs.iter().zip(outs) {

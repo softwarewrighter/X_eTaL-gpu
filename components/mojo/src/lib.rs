@@ -17,6 +17,7 @@
 //! an indexed kernel, one thread per result item (`indexed.rs`); a
 //! product under a schedule with a `tile` is staged in shared memory.
 
+pub mod calls;
 pub mod host;
 mod indexed;
 
@@ -334,6 +335,16 @@ from max.gpu.sync import barrier
     s.push_str(
         r#"
 
+def tell(text: String, buf: Pointer[UInt8, MutAnyOrigin], cap: Int64) -> Int64:
+    """Writes the text to the host's buffer, cut to fit with a zero after it; its length."""
+    var bytes = text.as_bytes()
+    var n = min(len(bytes), Int(cap) - 1)
+    for i in range(n):
+        buf[unsafe_offset=i] = bytes[i]
+    buf[unsafe_offset=n] = 0
+    return Int64(n)
+
+
 @export("xir_init")
 def xir_init() abi("C") -> Int32:
     """Initializes the Mojo runtime; 1 when this build targets a GPU, else 0."""
@@ -346,17 +357,14 @@ def xir_init() abi("C") -> Int32:
 
 @export("xir_device_info")
 def xir_device_info(buf: Pointer[UInt8, MutAnyOrigin], cap: Int64) abi("C") -> Int64:
-    """Writes `api=...;name=...` for the device the kernels run on; its length, or -1."""
+    """Writes `api=...;name=...` for the device the kernels run on; its length,
+    or -1 with the reason written."""
     initialize_runtime()
     try:
         var ctx = DeviceContext()
-        var s = String("api=", ctx.api(), ";name=", ctx.name())
-        var bytes = s.as_bytes()
-        var n = min(len(bytes), Int(cap))
-        for i in range(n):
-            buf[unsafe_offset=i] = bytes[i]
-        return Int64(n)
+        return tell(String("api=", ctx.api(), ";name=", ctx.name()), buf, cap)
     except e:
+        _ = tell(String(e), buf, cap)
         return -1
 
 
@@ -365,13 +373,15 @@ def xir_run(
     inputs: Pointer[Pointer[UInt8, ImmutAnyOrigin], ImmutAnyOrigin],
     outputs: Pointer[Pointer[UInt8, MutAnyOrigin], ImmutAnyOrigin],
     kernels_ms: Pointer[Float64, MutAnyOrigin],
+    why: Pointer[UInt8, MutAnyOrigin],
+    cap: Int64,
 ) abi("C") -> Int32:
     """Runs the program: inputs[k] as the ABI lists them (the program's
     inputs, then the uploaded constants), outputs[j] in output order, every
     array as Float64, Int64 or Int32 Bool items on the host, converted
     to the scheduled device width here.
 
-    Returns 0 when done, 1 when the device failed.
+    Returns 0 when done, 1 when the device failed, the reason in `why`.
     """
     initialize_runtime()
     try:
@@ -556,7 +566,7 @@ def xir_run(
     s.push_str(
         r#"        return 0
     except e:
-        print("xir_run failed:", e)
+        _ = tell(String(e), why, cap)
         return 1
 "#,
     );

@@ -12,6 +12,7 @@ complete, saga archive).
 
 ## 2026-12-17
 
+- 11:23 `fix` The Mojo backend may be used from many threads: calls into the generated libraries take turns, as Mojo's DeviceContext crashes when two threads open the device or run at once (measured by call, components/mojo/README.md). A library is moved into the cache whole; a device failure's reason is in the error, not on standard output. `feat` Tools for the next crash: `XETAL_GPU_MOJO_TRACE=1`, `just mojo-stress`, `just mojo-crash`. The pinned Mojo sources are reblessed for the new `tell` and `why`. The gate no longer needs RUST_TEST_THREADS=1.
 - 11:23 `fix` Function names underlined on a later letter are gone (the user; the next X_eTaL makes them error[bad-name]): the three recorded samples of the pipe fly-through (`step_`, `face_`, `batch_`; same XIR and mesh as before, the hashes of the text as rendered kept and checked with the names put back), the script that generates them and a test. Ask G14 landed in X_eTaL. The pin has not moved: X_eTaL-libraries' pin has to move with it (step 071).
 
 ## 2026-12-16

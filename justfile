@@ -112,6 +112,14 @@ kernel-binary FILE *args: build
 opencl-evidence DIR *args: build
     shift; scripts/opencl-evidence.sh {{DIR}} "$@"
 
+# Does the Mojo runtime survive many threads? Processes that crashed, and what was running: just mojo-stress --serialize none --calls run
+mojo-stress *args:
+    cd components && cargo run -q -p xetal-gpu-mojo --bin xetal-mojo-stress -- "$@"
+
+# Catch a Mojo runtime crash under lldb: the crashed thread's backtrace and the calls running (all threads: work/mojo-crash.txt)
+mojo-crash *args:
+    scripts/mojo-crash.sh "$@"
+
 # The Mojo source the Mojo backend builds for a program
 mojo-kernel FILE: build
     XETAL_PATH="$(scripts/libs.py path)" target/release/xetal-gpu kernel {{FILE}} --backend mojo
