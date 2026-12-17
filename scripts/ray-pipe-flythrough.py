@@ -70,7 +70,7 @@ materialids := f_loor n_umbers []N_GET "materialids.txt"
         source = "\n".join(f"{name} := {value}" if line.startswith(name+" :=") else line for line in source.splitlines())+"\n"
     (out / "scene.xtl").write_text(source)
     body = "\n".join(line for line in source.splitlines() if not line.startswith(('"rt:" u_se', 'frameStart :=', 'r_avel linear', 'r_avel 1.0 rt:s_rgb linear')))
-    function = "{ frameStart ->\n" + body.replace("u:b_atch", "batch_") + "\n(r_avel linear) c_at r_avel 1.0 rt:s_rgb linear\n}\n"
+    function = "{ frameStart ->\n" + body.replace("u:b_atch", "b_atch") + "\n(r_avel linear) c_at r_avel 1.0 rt:s_rgb linear\n}\n"
     (out / "function.xtl").write_text(function)
     (out / "frame-start.txt").write_text("0\n")
     tool = ROOT / "target/release/xetal-gpu"

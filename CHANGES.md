@@ -10,6 +10,10 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `release` milestone release, `chore` agentrail bookkeeping (step
 complete, saga archive).
 
+## 2026-12-17
+
+- 11:23 `fix` Function names underlined on a later letter are gone (the user; the next X_eTaL makes them error[bad-name]): the three recorded samples of the pipe fly-through (`step_`, `face_`, `batch_`; same XIR and mesh as before, the hashes of the text as rendered kept and checked with the names put back), the script that generates them and a test. Ask G14 landed in X_eTaL. The pin has not moved: X_eTaL-libraries' pin has to move with it (step 071).
+
 ## 2026-12-16
 
 - 15:31 `fix` scripts/check-warnings.sh runs on the Mac's bash 3.2, where an empty skip list was an unbound variable and nothing was checked.

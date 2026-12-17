@@ -24,15 +24,22 @@ assert m["sphere_right"][0]<0 and m["pyramid_left"][0]>0 # +z view has screen ri
 assert m["pipe_starts"][1]-m["pipe_length"]>0
 for name,digest in m["artifact_sha256"].items():
     assert hashlib.sha256((p/name).read_bytes()).hexdigest()==digest,name
-assert hashlib.sha256((p/"function.xtl").read_bytes()).hexdigest()==m["function_sha256"]
-assert hashlib.sha256((p/"geometry.xtl").read_bytes()).hexdigest()==m["geometry_sha256"]
+def as_rendered(name):
+    """The hash of a source as it was rendered: names changed since are put back."""
+    text=(p/name).read_text()
+    for old,new in m.get("renamed_after_recording",{}).get("names",{}).items():
+        text=text.replace(new,old)
+    return hashlib.sha256(text.encode()).hexdigest()
+v=json.loads((p/"validation.json").read_text())
+assert as_rendered("function.xtl")==m["function_sha256"]
+assert as_rendered("geometry.xtl")==m["geometry_sha256"]
+assert as_rendered("validation-function.xtl")==v["function_sha256"]
 assert hashlib.sha256((p/"scene.xir").read_bytes()).hexdigest()==m["ir_sha256"]
 times=(p/"timings.txt").read_text().splitlines()
 repeats=[s for s in times if s.startswith("repeat ")]
 assert len(repeats)==n//m["batch_frames"]+1
 assert all("setup 0.000 ms" in s for s in repeats[1:])
 assert all(float(re.search(r"upload ([0-9.]+) ms",s)[1])>=0 for s in repeats)
-v=json.loads((p/"validation.json").read_text())
 assert v["cpu_comparison"]["rgb8_different_channels"]==0
 for key in ["geometry_sha256","renderer_binary_sha256","xetal","libraries"]:
     assert m[key]==v[key]

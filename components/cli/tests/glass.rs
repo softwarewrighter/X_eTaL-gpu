@@ -97,8 +97,8 @@ fn shared_interface_snell_fresnel_tir_absorption_and_validation() {
 #[test]
 fn lazy_tuple_branches_skip_unsafe_work_and_inactive_guards() {
     let src = r#"{ x ->
- branch_ := { item -> item = 0 ? (2, 3); item = 1 ? @ p_anic< "one"; (9 d_iv item, 4) };
- '{ item -> (a, b) := branch_ item; a + b } e_ach x
+ b_ranch := { item -> item = 0 ? (2, 3); item = 1 ? @ p_anic< "one"; (9 d_iv item, 4) };
+ '{ item -> (a, b) := b_ranch item; a + b } e_ach x
  }"#;
     let params = [(
         "x".into(),

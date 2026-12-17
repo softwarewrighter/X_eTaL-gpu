@@ -133,11 +133,11 @@
     "flythrough.mp4": "368a1bf0bdb641f7cd1715df97564f8a7938adb456c097f674b2ad8708b44a0c",
     "masters-03.zip": "aab67d8bab408aeed1b8970ff5f1469a55bd8d50296c6f370881159dafde0624",
     "masters-00.zip": "d08d90884d5069b2df7e1855f1def0c38de4d2e0abc98039ae999c40ae334527",
-    "validation-function.xtl": "b37178b648ebfb01cbb056a647c574095850912e669328544107d9bd134dd226",
-    "geometry.xtl": "0a2566cafccfb558cf3c7907bcc31ed7ae8605201367a87a14308de9e38c9eb8",
+    "validation-function.xtl": "16ca2544ca42eaf318200903857e83c719c4ec9212fb333a5df194c44f056f4c",
+    "geometry.xtl": "cea0dbfbabcf9a028666c1bc0fff87f62d738e0caa34899f4afad54f878892f3",
     "flythrough.webm": "f15e551a417c5fa1ed6c844366ecdd5d89013563cfcbc548c54fcac0236624a6",
     "masters-04.zip": "7e72be34468325407fa98dbaa81cc0939e648320d02373b7173fdd04b2509ed8",
-    "function.xtl": "b80accc0f526b5ad62f6034319e14de579b2fbaffcb849b01e76935f69d9c9bf",
+    "function.xtl": "c73e4e5792173ef627dcf3248fdf47824a7cc40005579cc0a8904cabe6f59ad1",
     "validation-gpu.out": "e3872e574ad4c6cc3345b7c029943f53fdda689c30f9a83249bd3f1b66af60f0",
     "masters-02.zip": "64b1ec3df679faea6d8df044c552b8b3fc4b3dc130004ca5c03d1a25acdb9dea",
     "masters-05.zip": "142ac09e7a212e373b75dc118f4a3d9f86955623b1d7212bd93a0468305334c5",
@@ -150,5 +150,13 @@
   "renderer_source_sha256": {
     "components/cli/src/main.rs": "b4a17351257b758d0f6a5f55e3f77a2337671f5841c2ba7862e9d89370b4f289",
     "components/cli/src/batches.rs": "50d0f892e083bfee91f0b77cd3c7ae9978d15ad06453fb38905d0cc268abb340"
+  },
+  "renamed_after_recording": {
+    "why": "X_eTaL underlines a function name's first letter only (2026-12-16); function_sha256 and geometry_sha256 are of the text as rendered",
+    "names": {
+      "batch_": "b_atch",
+      "step_": "s_tep",
+      "face_": "f_ace"
+    }
   }
 }

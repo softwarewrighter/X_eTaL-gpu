@@ -43,6 +43,14 @@ latest library silently when reproducing an older recording.
 The benchmark illustration remains planned and links to its validation
 plan. It is not presented as a rendered demo with nonexistent source.
 
+The pipe fly-through's three recorded X_eTaL files were edited once after
+recording (2026-12-17): `step_`, `face_` and `batch_` became `s_tep`,
+`f_ace` and `b_atch`, as X_eTaL now underlines only a name's first
+letter. Nothing else changed: both functions lower to the same XIR and
+the geometry prints the same mesh. The manifest lists the names and keeps
+the hashes of the text as rendered, which the gate checks with the names
+put back. The sources inside the master archives keep the old names.
+
 ## Verification
 
 `just ray-test-sources` checks built pages for six recording-specific

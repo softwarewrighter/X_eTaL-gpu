@@ -10,7 +10,7 @@ batchframes := 6
 clip := 0.00001 32.0 1e-10 0.0001
 environment := 2 3 r_eshape 0.28 0.3 0.34 0.22 0.48 0.8
 ## Flatten [frame,pixel,channel] so every batch is one parallel GPU region.
-batch_ := { indices ->
+b_atch := { indices ->
   '{ index ->
     f := frameStart + (index - 1) d_iv (width * height * 3)
     pixel := 1 + ((index - 1) d_iv 3) m_od (width * height)
@@ -26,6 +26,6 @@ batch_ := { indices ->
 }
 ## A bound zero term keeps the function index vector device-valued for scalar each regions.
 indices := (f_loor f_loat r_ange batchframes * width * height * 3) + 0 * frameStart
-linear := ((batchframes * width * height) c_at 3) r_eshape batch_ indices
+linear := ((batchframes * width * height) c_at 3) r_eshape b_atch indices
 (r_avel linear) c_at r_avel 1.0 rt:s_rgb linear
 }
