@@ -1,0 +1,1 @@
+X_eTaL-libraries pinned at dc65b9e (RL12 landed: 8bd438d with the underline renames only, verified), then X_eTaL at 6ce09a6 with one API change (Machine::hooks' third argument). Gate green after each; no baseline reblessed. RL7 and later still wait for RL10.

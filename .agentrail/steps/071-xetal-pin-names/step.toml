@@ -1,8 +1,12 @@
 number = 71
 slug = "xetal-pin-names"
-status = "pending"
+status = "completed"
 description = "Waits for X_eTaL-libraries' RL12 (docs/xetal-libraries-ask.md): the underline..."
 role = "production"
 context_files = []
 created_at = "2026-12-17T08:34:33"
-commits = []
+completed_at = "2026-12-17T20:16:21"
+commits = [
+    "02279b5ecc79fb9491054fc4774d5062d75f450e",
+    "59189ee669c628abb3aac1c20cb35f31142ea91b",
+]
