@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>built-ins - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>extensions/gpu/demos/</h3>
+<ul>
+<li><a href="extensions-gpu-demos-accelerate.xtl.html">accelerate.xtl</a></li>
+<li><a href="extensions-gpu-demos-offload.xtl.html">offload.xtl</a></li>
+</ul>
+<h3>extensions/gpu/lib/</h3>
+<ul>
+<li><a href="extensions-gpu-lib-Gpu.xtl.html">Gpu.xtl</a></li>
+<li><a href="extensions-gpu-lib-Gpu.xtlm.html">Gpu.xtlm</a></li>
+</ul>
+<h3>libs/Accel/demos/</h3>
+<ul>
+<li><a href="libs-Accel-demos-axis-reduce.xtl.html">axis-reduce.xtl</a></li>
+<li><a href="libs-Accel-demos-host-data.xtl.html">host-data.xtl</a></li>
+<li><a href="libs-Accel-demos-lookup.xtl.html">lookup.xtl</a></li>
+<li><a href="libs-Accel-demos-matmul.xtl.html">matmul.xtl</a></li>
+<li><a href="libs-Accel-demos-pipeline.xtl.html">pipeline.xtl</a></li>
+<li><a href="libs-Accel-demos-reduce-sum.xtl.html">reduce-sum.xtl</a></li>
+<li><a href="libs-Accel-demos-saxpy.xtl.html">saxpy.xtl</a></li>
+<li><a href="libs-Accel-demos-threshold.xtl.html">threshold.xtl</a></li>
+<li><a href="libs-Accel-demos-tiny-net.xtl.html">tiny-net.xtl</a></li>
+<li><a href="libs-Accel-demos-topk.xtl.html">topk.xtl</a></li>
+<li><a href="libs-Accel-demos-transpose.xtl.html">transpose.xtl</a></li>
+<li><a href="libs-Accel-demos-vector-add.xtl.html">vector-add.xtl</a></li>
+<li><a href="libs-Accel-demos-windows.xtl.html">windows.xtl</a></li>
+</ul>
+<h3>libs/Accel/src/</h3>
+<ul>
+<li><a href="libs-Accel-src-Accel.xtl.html">Accel.xtl</a></li>
+</ul>
+<h3>work/xetal-extensions/extensions/clock/lib/</h3>
+<ul>
+<li><a href="work-xetal-extensions-extensions-clock-lib-Clock.xtl.html">Clock.xtl</a></li>
+</ul>
+<h3>work/xetal-extensions/lib/</h3>
+<ul>
+<li><a href="work-xetal-extensions-lib-Ffi.xtlm.html">Ffi.xtlm</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1>Built-ins</h1>
+<table class="items">
+<tr><th>name</th><th>type</th><th>what it does</th></tr>
+<tr id="-2b"><td><code><span class="c-symbol">+</span></code></td><td><code>Num a =&gt; a -&gt; a -&gt; a</code></td><td><p>Plus.</p>
+</td></tr>
+<tr id="-2d"><td><code><span class="c-symbol">−</span></code></td><td><code>Num a =&gt; a -&gt; a -&gt; a</code></td><td><p>Minus. Written spaced (<code><span class="c-number">3</span> <span class="c-symbol">−</span> <span class="c-number">1</span></code>): a minus touching a number makes it negative.</p>
+</td></tr>
+<tr id="-2a"><td><code><span class="c-symbol">×</span></code></td><td><code>Num a =&gt; a -&gt; a -&gt; a</code></td><td><p>Times, drawn as the times sign.</p>
+</td></tr>
+<tr id="-5e"><td><code><span class="c-symbol">^</span></code></td><td><code>Num a =&gt; a -&gt; a -&gt; a</code></td><td><p>Power, spaced: <code>x <span class="c-symbol">^</span> n</code>. An exponent written touching a value (<code>x<span class="c-exponent">²</span></code>) is a literal superscript instead; touching a function it is function power (see p_ower).</p>
+</td></tr>
+<tr id="m_ax"><td><code><span class="c-builtin">m̲ax</span></code></td><td><code>Num a =&gt; a -&gt; a -&gt; a</code></td><td><p>The larger of two numbers; <code><span class="c-builtin">'</span><span class="c-builtin">m̲ax</span> <span class="c-builtin">r̲/</span></code> is the largest item.</p>
+</td></tr>
+<tr id="m_in"><td><code><span class="c-builtin">m̲in</span></code></td><td><code>Num a =&gt; a -&gt; a -&gt; a</code></td><td><p>The smaller of two numbers.</p>
+</td></tr>
+<tr id="-2f"><td><code><span class="c-symbol">÷</span></code></td><td><code>Num a =&gt; a -&gt; a -&gt; Float</code></td><td><p>Divide, drawn as the division sign; the result is a Float.</p>
+</td></tr>
+<tr id="d_iv"><td><code><span class="c-builtin">d̲iv</span></code></td><td><code>Int -&gt; Int -&gt; Int</code></td><td><p>Whole-number division, in maths order: <code><span class="c-number">7</span> <span class="c-builtin">d̲iv</span> <span class="c-number">2</span></code> is 3.</p>
+</td></tr>
+<tr id="m_od"><td><code><span class="c-builtin">m̲od</span></code></td><td><code>Int -&gt; Int -&gt; Int</code></td><td><p>Remainder, in maths order: <code><span class="c-number">7</span> <span class="c-builtin">m̲od</span> <span class="c-number">3</span></code> is 1 (the left argument is divided by the right).</p>
+</td></tr>
+<tr id="n_eg"><td><code><span class="c-builtin">n̲eg</span></code></td><td><code>Num a =&gt; a -&gt; a</code></td><td><p>Negate.</p>
+</td></tr>
+<tr id="a_bs"><td><code><span class="c-builtin">a̲bs</span></code></td><td><code>Num a =&gt; a -&gt; a</code></td><td><p>Absolute value.</p>
+</td></tr>
+<tr id="f_loor"><td><code><span class="c-builtin">f̲loor</span></code></td><td><code>Num a =&gt; a -&gt; Int</code></td><td><p>Round down to an Int.</p>
+</td></tr>
+<tr id="c_eiling"><td><code><span class="c-builtin">c̲eiling</span></code></td><td><code>Num a =&gt; a -&gt; Int</code></td><td><p>Round up to an Int.</p>
+</td></tr>
+<tr id="r_ound"><td><code><span class="c-builtin">r̲ound</span></code></td><td><code>Num a =&gt; a -&gt; Int</code></td><td><p>Round to the nearest Int; a number exactly halfway between two goes to the even one (IEEE round-half-to-even), so rounding many halves does not drift upward on average.</p>
+</td></tr>
+<tr id="e_xp"><td><code><span class="c-builtin">e̲xp</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>e to a power.</p>
+</td></tr>
+<tr id="l_og"><td><code><span class="c-builtin">l̲og</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>Natural logarithm.</p>
+</td></tr>
+<tr id="f_loat"><td><code><span class="c-builtin">f̲loat</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>An Int as a Float. A Float prints in the shortest form that reads back exactly, always with a <code><span class="c-error">.</span></code>, so a whole Float shows <code><span class="c-error">.</span><span class="c-number">0</span></code> and a sum shows every digit it holds.</p>
+</td></tr>
+<tr id="b_itAnd"><td><code><span class="c-builtin">b̲itAnd</span></code></td><td><code>Bits a =&gt; a -&gt; a -&gt; a</code></td><td><p>The bits set in both.</p>
+</td></tr>
+<tr id="b_itOr"><td><code><span class="c-builtin">b̲itOr</span></code></td><td><code>Bits a =&gt; a -&gt; a -&gt; a</code></td><td><p>The bits set in either.</p>
+</td></tr>
+<tr id="b_itXor"><td><code><span class="c-builtin">b̲itXor</span></code></td><td><code>Bits a =&gt; a -&gt; a -&gt; a</code></td><td><p>The bits set in one but not the other.</p>
+</td></tr>
+<tr id="b_itNot"><td><code><span class="c-builtin">b̲itNot</span></code></td><td><code>Bits a =&gt; a -&gt; a</code></td><td><p>Every bit flipped: <code><span class="c-number">-1</span> <span class="c-symbol">−</span> x</code> on the two's-complement Int, <code><span class="c-number">255</span> <span class="c-symbol">−</span> x</code> on a Byte.</p>
+</td></tr>
+<tr id="s_hiftLeft"><td><code><span class="c-builtin">s̲hiftLeft</span></code></td><td><code>Bits a =&gt; Int -&gt; a -&gt; a</code></td><td><p><code>n <span class="c-builtin">s̲hiftLeft</span> x</code> is x shifted left n places (n from 0 to 64 on an Int, 0 to 8 on a Byte), doubling it n times; an error when a 1 bit, or the sign, would be lost.</p>
+</td></tr>
+<tr id="s_hiftLeftWrap"><td><code><span class="c-builtin">s̲hiftLeftWrap</span></code></td><td><code>Bits a =&gt; Int -&gt; a -&gt; a</code></td><td><p><code>n <span class="c-builtin">s̲hiftLeftWrap</span> x</code> shifts left and drops the bits past the top on purpose (hashes, random number generators).</p>
+</td></tr>
+<tr id="s_hiftRight"><td><code><span class="c-builtin">s̲hiftRight</span></code></td><td><code>Bits a =&gt; Int -&gt; a -&gt; a</code></td><td><p><code>n <span class="c-builtin">s̲hiftRight</span> x</code> shifts right n places. On an Int the sign is copied in from the top, so a negative number stays negative; a Byte has no sign, so zeros come in.</p>
+</td></tr>
+<tr id="i_nt"><td><code><span class="c-builtin">i̲nt</span></code></td><td><code>Byte -&gt; Int</code></td><td><p><code><span class="c-builtin">i̲nt</span> b</code> is the Byte b as an Int, from 0 to 255; it never fails.</p>
+</td></tr>
+<tr id="b_yte"><td><code><span class="c-builtin">b̲yte</span></code></td><td><code>Int -&gt; Byte</code></td><td><p><code><span class="c-builtin">b̲yte</span> n</code> is the Int n as a Byte, item by item; an error outside 0 to 255, never truncated.</p>
+</td></tr>
+<tr id="b_yteWrap"><td><code><span class="c-builtin">b̲yteWrap</span></code></td><td><code>Int -&gt; Byte</code></td><td><p><code><span class="c-builtin">b̲yteWrap</span> n</code> is <code>n <span class="c-builtin">m̲od</span> <span class="c-number">256</span></code> as a Byte: it wraps on purpose, the name saying so (hashes, checksums).</p>
+</td></tr>
+<tr id="s_in"><td><code><span class="c-builtin">s̲in</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>Sine.</p>
+</td></tr>
+<tr id="c_os"><td><code><span class="c-builtin">c̲os</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>Cosine.</p>
+</td></tr>
+<tr id="a_tan"><td><code><span class="c-builtin">a̲tan</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>Arctangent, the angle whose tangent is the argument.</p>
+</td></tr>
+<tr id="p_i"><td><code><span class="c-builtin">p̲i</span></code></td><td><code>Unit -&gt; Float</code></td><td><p>The constant pi. It is niladic, so it is applied to <code>@</code>.</p>
+</td></tr>
+<tr id="t_anh"><td><code><span class="c-builtin">t̲anh</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>The hyperbolic tangent: exact near 0 (no cancellation) and 1.0 for a large argument (no overflow), as libm gives it.</p>
+</td></tr>
+<tr id="s_qrt"><td><code><span class="c-builtin">s̲qrt</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>The square root, correctly rounded (<code><span class="c-symbol">^</span> <span class="c-number">0.5</span></code> is not); a negative argument is <code>error<span class="c-depth0">[</span>domain<span class="c-depth0">]</span></code>.</p>
+</td></tr>
+<tr id="e_xpm1"><td><code><span class="c-builtin">e̲xpm1</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p><code><span class="c-builtin">e̲xp</span> x <span class="c-symbol">−</span> <span class="c-number">1</span></code>, exact for an <code>x</code> near 0, where the subtraction loses every digit.</p>
+</td></tr>
+<tr id="l_og1p"><td><code><span class="c-builtin">l̲og1p</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p><code><span class="c-builtin">l̲og</span> <span class="c-number">1</span> <span class="c-symbol">+</span> x</code>, exact for an <code>x</code> near 0; the argument must be above -1.</p>
+</td></tr>
+<tr id="e_rf"><td><code><span class="c-builtin">e̲rf</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>The Gauss error function: the normal distribution's CDF is <code><span class="c-number">0.5</span> <span class="c-symbol">×</span> <span class="c-number">1</span> <span class="c-symbol">+</span> <span class="c-builtin">e̲rf</span> x <span class="c-symbol">÷</span> <span class="c-builtin">s̲qrt</span> <span class="c-number">2</span></code>.</p>
+</td></tr>
+<tr id="e_rfc"><td><code><span class="c-builtin">e̲rfc</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>The complementary error function, <code><span class="c-number">1</span> <span class="c-symbol">−</span> <span class="c-builtin">e̲rf</span> x</code>, exact in the tail where that subtraction gives 0.</p>
+</td></tr>
+<tr id="-3d"><td><code><span class="c-symbol">=</span></code></td><td><code>(Eq a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>Equal (any scalar type).</p>
+</td></tr>
+<tr id="-21-3d"><td><code><span class="c-symbol">≠</span></code></td><td><code>(Eq a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>Not equal.</p>
+</td></tr>
+<tr id="-3c"><td><code><span class="c-symbol">&lt;</span></code></td><td><code>(Ord a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>Less than (numbers and characters).</p>
+</td></tr>
+<tr id="-3e"><td><code><span class="c-symbol">&gt;</span></code></td><td><code>(Ord a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>Greater than.</p>
+</td></tr>
+<tr id="-3c-3d"><td><code><span class="c-symbol">≤</span></code></td><td><code>(Ord a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>At most.</p>
+</td></tr>
+<tr id="-3e-3d"><td><code><span class="c-symbol">≥</span></code></td><td><code>(Ord a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>At least.</p>
+</td></tr>
+<tr id="e_q-7e"><td><code><span class="c-builtin">e̲q~</span></code></td><td><code>(Num a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>Equal within a small tolerance, for Floats.</p>
+</td></tr>
+<tr id="-26"><td><code><span class="c-symbol">∧</span></code></td><td><code>(Truthy a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>And.</p>
+</td></tr>
+<tr id="-7c"><td><code><span class="c-symbol">∨</span></code></td><td><code>(Truthy a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>Or.</p>
+</td></tr>
+<tr id="n_ot"><td><code><span class="c-builtin">n̲ot</span></code></td><td><code>(Truthy a, Truthy b) =&gt; a -&gt; b</code></td><td><p>Not.</p>
+</td></tr>
+<tr id="p_rint-21"><td><code><span class="c-builtin">p̲rint!</span></code></td><td><code>Any a =&gt; a -&gt; a</code></td><td><p>Print a value and give it back (the ! marks an effect).</p>
+</td></tr>
+<tr id="r_oll-21"><td><code><span class="c-builtin">r̲oll!</span></code></td><td><code>Int -&gt; Int</code></td><td><p>A random whole number from 1 to n for every n (seeded here, so the example repeats).</p>
+</td></tr>
+<tr id="i_d"><td><code><span class="c-builtin">i̲d</span></code></td><td><code>Any a =&gt; a -&gt; a</code></td><td><p>The value itself. As the left function of a fork it gives the argument unchanged: <code><span class="c-depth0">[</span><span class="c-builtin">i̲d</span> F G<span class="c-depth0">]</span> x</code> is <code><span class="c-depth0">(</span><span class="c-builtin">i̲d</span> x<span class="c-depth0">)</span> F <span class="c-depth0">(</span>G x<span class="c-depth0">)</span></code>, that is <code>x F <span class="c-depth0">(</span>G x<span class="c-depth0">)</span></code> (a hook); <code><span class="c-depth0">[</span><span class="c-builtin">i̲d</span> <span class="c-symbol">−</span> <span class="c-builtin">n̲eg</span><span class="c-depth0">]</span> <span class="c-number">5</span></code> is <code><span class="c-number">5</span> <span class="c-symbol">−</span> <span class="c-depth0">(</span><span class="c-builtin">n̲eg</span> <span class="c-number">5</span><span class="c-depth0">)</span></code>.</p>
+</td></tr>
+<tr id="l_eft"><td><code><span class="c-builtin">l̲eft</span></code></td><td><code>(Any a, Any b) =&gt; a -&gt; b -&gt; a</code></td><td><p>The left argument. In a dyadic train, <code>x <span class="c-depth0">[</span><span class="c-builtin">l̲eft</span> F <span class="c-builtin">r̲ight</span><span class="c-depth0">]</span> y</code> is <code>x F y</code>, so the tacks pick an argument for each side of a fork.</p>
+</td></tr>
+<tr id="r_ight"><td><code><span class="c-builtin">r̲ight</span></code></td><td><code>(Any a, Any b) =&gt; a -&gt; b -&gt; b</code></td><td><p>The right argument.</p>
+</td></tr>
+<tr id="-5b-5dA"><td><code><span class="c-builtin">⎕A</span></code></td><td><code>Char</code></td><td><p>The alphabet, the uppercase letters: a system value, written without an underline and read where it is used.</p>
+</td></tr>
+<tr id="-5b-5dD"><td><code><span class="c-builtin">⎕D</span></code></td><td><code>Char</code></td><td><p>The digits, as characters.</p>
+</td></tr>
+<tr id="-5b-5dAV"><td><code><span class="c-builtin">⎕AV</span></code></td><td><code>Char</code></td><td><p>The atomic vector: every character, ASCII 0 to 127 (source is ASCII), so a character's code is its place in it, less one.</p>
+</td></tr>
+<tr id="-5b-5dIO"><td><code><span class="c-builtin">⎕IO</span></code></td><td><code>Int</code></td><td><p>The index origin: always 1 (there is no setting).</p>
+</td></tr>
+<tr id="-5b-5dTS"><td><code><span class="c-builtin">⎕TS</span></code></td><td><code>Int</code></td><td><p>The local time stamp: year, month, day, hour, minute, second and millisecond, read each time it is used (a host without a clock reports <code>error<span class="c-depth0">[</span>no<span class="c-symbol">−</span>clock<span class="c-depth0">]</span></code>). Shown here by its shape, since it changes.</p>
+</td></tr>
+<tr id="-5b-5dD_L"><td><code><span class="c-builtin">⎕D̲L</span></code></td><td><code>Num a =&gt; a -&gt; Float</code></td><td><p>Wait the given seconds (an Int or a Float); the result is the seconds actually waited, at least those asked for. A negative delay is an error.</p>
+</td></tr>
+<tr id="-5b-5dU_CS"><td><code><span class="c-builtin">⎕U̲CS</span></code></td><td><code>Char -&gt; Int</code></td><td><p>The code of each character, keeping the shape. Codes go back to characters with <code><span class="c-builtin">⎕U̲CHAR</span></code>.</p>
+</td></tr>
+<tr id="-5b-5dU_CHAR"><td><code><span class="c-builtin">⎕U̲CHAR</span></code></td><td><code>Int -&gt; Char</code></td><td><p>The character of each code: any Unicode scalar value, 0 to 1114111 without the surrogates (55296 to 57343); another code is an error. It reads <code><span class="c-builtin">⎕U̲CS</span></code> backward, so codes round-trip, and Latin-1 bytes decode by it alone (each byte is the code point of the same number).</p>
+</td></tr>
+<tr id="-5b-5dARGS"><td><code><span class="c-builtin">⎕ARGS</span></code></td><td><code>Box Char</code></td><td><p>The program's arguments: the words given after its file, in order and as given, each a boxed text. Every word after the file is the program's, flags and <code><span class="c-symbol">−</span><span class="c-symbol">−</span></code> included, so <code>xetal run prog<span class="c-error">.</span>xtl <span class="c-symbol">−</span>n <span class="c-number">5</span></code> and a <code><span class="c-comment">⍝</span><span class="c-comment">!/usr/bin/env xetal</span></code> script run as <code><span class="c-error">.</span><span class="c-symbol">÷</span>prog<span class="c-error">.</span>xtl <span class="c-symbol">−</span>n <span class="c-number">5</span></code> both give <code><span class="c-symbol">−</span>n</code> and <code><span class="c-number">5</span></code>; xetal's own options go before the file. Without a file (<code><span class="c-symbol">−</span>e</code>, the REPL, the live demo) it is empty, never an error.</p>
+</td></tr>
+<tr id="-5b-5dN_PUT"><td><code><span class="c-builtin">⎕N̲PUT</span></code></td><td><code>Char -&gt; Char -&gt; Int</code></td><td><p>Write the text on the left to the file on the right as UTF-8 (made, with its directories, if missing); how many characters it wrote.</p>
+</td></tr>
+<tr id="-5b-5dN_GET"><td><code><span class="c-builtin">⎕N̲GET</span></code></td><td><code>Char -&gt; Char</code></td><td><p>A file's text, read as UTF-8: a byte-order mark at its start is dropped, line endings are kept as they are (<code><span class="c-error">\</span>r<span class="c-error">\</span>n</code> is two characters), and a file that is not valid UTF-8 is an error, <code>bad<span class="c-symbol">−</span>text</code>, naming the byte.</p>
+</td></tr>
+<tr id="-5b-5dN_PUTE"><td><code><span class="c-builtin">⎕N̲PUTE</span></code></td><td><code>Char -&gt; (Char, Char) -&gt; Int</code></td><td><p><code><span class="c-builtin">⎕N̲PUT</span></code> in a named encoding: the text on the left written to the file and encoding on the right, <code>utf<span class="c-error">-</span><span class="c-number">8</span></code> or <code>latin<span class="c-error">-</span><span class="c-number">1</span></code> (Latin-1 is one byte a character, the code point's number). A character the encoding cannot hold is an error, <code>unencodable</code>, and nothing is written; another encoding name is <code>bad<span class="c-symbol">−</span>encoding</code>.</p>
+</td></tr>
+<tr id="-5b-5dN_GETE"><td><code><span class="c-builtin">⎕N̲GETE</span></code></td><td><code>(Char, Char) -&gt; Char</code></td><td><p><code><span class="c-builtin">⎕N̲GET</span></code> in a named encoding: the text of the file in the encoding the tuple names, <code>utf<span class="c-error">-</span><span class="c-number">8</span></code> or <code>latin<span class="c-error">-</span><span class="c-number">1</span></code>.</p>
+</td></tr>
+<tr id="-5b-5dB_GET"><td><code><span class="c-builtin">⎕B̲GET</span></code></td><td><code>Char -&gt; Byte</code></td><td><p>The bytes of a file, all of them, as a Byte vector: any file, text or not, since nothing is decoded.</p>
+</td></tr>
+<tr id="-5b-5dB_GETR"><td><code><span class="c-builtin">⎕B̲GETR</span></code></td><td><code>(Char, Int, Int) -&gt; Byte</code></td><td><p><code><span class="c-builtin">⎕B̲GETR</span> <span class="c-depth0">(</span>path, offset, length<span class="c-depth0">)</span></code> reads <code>length</code> bytes from <code>offset</code>, counted from 0, without reading the rest of the file (a header, a span of a large file). A range that goes past the end is an error, <code>past<span class="c-symbol">−</span>end</code>, naming the file's length; a negative offset or length is a <code>domain</code> error.</p>
+</td></tr>
+<tr id="-5b-5dB_SIZE"><td><code><span class="c-builtin">⎕B̲SIZE</span></code></td><td><code>Char -&gt; Int</code></td><td><p>The length of a file in bytes, to plan the ranges to read.</p>
+</td></tr>
+<tr id="-5b-5dB_PUT"><td><code><span class="c-builtin">⎕B̲PUT</span></code></td><td><code>Byte -&gt; Char -&gt; Int</code></td><td><p><code>bytes <span class="c-builtin">⎕B̲PUT</span> path</code> writes a Byte array, in row order, as the file's bytes (the file and its directories made if missing, replaced if there), never encoding anything; it gives how many bytes it wrote.</p>
+</td></tr>
+<tr id="-5b-5dR_EAD"><td><code><span class="c-builtin">⎕R̲EAD</span></code></td><td><code>Unit -&gt; Char</code></td><td><p>A line typed at the keyboard (here, the line &quot;a typed line&quot;). At the end of input it is an error, <code>io</code>; to read until the input ends, trap it: <code><span class="c-quote">'</span><span class="c-depth0">{</span> @ → <span class="c-builtin">⎕R̲EAD</span> @ <span class="c-depth0">}</span> <span class="c-builtin">⎕T̲RAP</span> <span class="c-quote">'</span><span class="c-depth0">{</span> e → <span class="c-builtin">⎕R̲ECOVER</span> <span class="c-string">&quot;&lt;end&gt;&quot;</span> <span class="c-depth0">}</span></code> gives each line in turn, then <code><span class="c-symbol">&lt;</span>end<span class="c-symbol">&gt;</span></code>.</p>
+</td></tr>
+<tr id="-5b-5dE_RR"><td><code><span class="c-builtin">⎕E̲RR</span></code></td><td><code>Char -&gt; Char</code></td><td><p>Write a line to standard error (red in the live demo), and give the text back.</p>
+</td></tr>
+<tr id="-5b-5dP_ANIC"><td><code><span class="c-builtin">⎕P̲ANIC</span></code></td><td><code>Char -&gt; Never</code></td><td><p>Stop the program with error[panic] and the text as its message (what <code>@ <span class="c-macro">p̲anic&lt;</span> <span class="c-string">&quot;...&quot;</span></code> writes). Its result is Never, the type of what never gives a value, so it stands where any value may; a function that only panics is shown returning Never.</p>
+</td></tr>
+<tr id="-5b-5dS_IGNAL"><td><code><span class="c-builtin">⎕S̲IGNAL</span></code></td><td><code>Char -&gt; Char -&gt; Never</code></td><td><p>Stop with an error of your own: the code on the left names the error class, as xetal's own codes do (lowercase letters, digits and hyphens), and the text on the right is its message. Uncaught, it ends the program with exit status 1, like any error. Its result is Never, as <code><span class="c-builtin">⎕P̲ANIC</span></code>'s is.</p>
+</td></tr>
+<tr id="-5b-5dE_XIT"><td><code><span class="c-builtin">⎕E̲XIT</span></code></td><td><code>Int -&gt; Never</code></td><td><p>Stop the program with an exit status, 0 to 255: <code><span class="c-builtin">⎕E̲XIT</span> <span class="c-number">2</span></code>. An exit is not an error. It prints nothing of its own, and <code>xetal</code> exits with the status; the REPL and the live demo show <code>exit <span class="c-number">2</span></code>. It unwinds as an error does, so the cleanups of <code><span class="c-builtin">⎕E̲NSURE</span></code> (and <code><span class="c-macro">f̲inally&lt;</span></code>) run, but no <code><span class="c-builtin">⎕T̲RAP</span></code> handler sees it. Its result is Never, as <code><span class="c-builtin">⎕S̲IGNAL</span></code>'s is, so it stands where any value may. A status outside 0 to 255 is error[bad-exit], an error a trap may catch.</p>
+</td></tr>
+<tr id="-5b-5dW_ARN"><td><code><span class="c-builtin">⎕W̲ARN</span></code></td><td><code>Any a =&gt; a -&gt; Box Char -&gt; a</code></td><td><p>An error the program can go on from (a warning): the left argument is the value to go on with, of the type of the place the warning stands in, and the right is the code and the message, a strand of two strings. Uncaught, a warning is an error like a signal. A handler that answers <code><span class="c-builtin">⎕C̲ONTINUE</span></code> makes the program go on from the warning with that value; the other answers unwind as they do for any error.</p>
+</td></tr>
+<tr id="-5b-5dT_RAP"><td><code><span class="c-builtin">⎕T̲RAP</span></code></td><td><code>Any a =&gt; (Unit -&gt; a) -&gt; (Error -&gt; Outcome a) -&gt; a</code></td><td><p>Run the body; on any error, call the handler with it. The trap's value is the body's, or what the handler recovers with.</p>
+</td></tr>
+<tr id="-5b-5dE_NSURE"><td><code><span class="c-builtin">⎕E̲NSURE</span></code></td><td><code>(Any a, Any b) =&gt; (Unit -&gt; a) -&gt; (Unit -&gt; b) -&gt; a</code></td><td><p>Run the body, then the cleanup (a function of <code>@</code>), whether the body gave a value or stopped with an error; the body's value, or its error going on. The <code><span class="c-macro">f̲inally&lt;</span></code> macro writes it.</p>
+</td></tr>
+<tr id="-5b-5dR_ECOVER"><td><code><span class="c-builtin">⎕R̲ECOVER</span></code></td><td><code>Any a =&gt; a -&gt; Outcome a</code></td><td><p>The handler's answer: the trap's value is this one, of the body's type.</p>
+</td></tr>
+<tr id="-5b-5dR_ETRY"><td><code><span class="c-builtin">⎕R̲ETRY</span></code></td><td><code>Any a =&gt; Error -&gt; Outcome a</code></td><td><p>The handler's answer: run the body again. After 1000 runs the trap gives up with error[retry-limit].</p>
+</td></tr>
+<tr id="-5b-5dH_ALT"><td><code><span class="c-builtin">⎕H̲ALT</span></code></td><td><code>Any a =&gt; Error -&gt; Outcome a</code></td><td><p>The handler's answer: the error goes on as it was, from where it was raised. A handler for one kind of error halts on the others.</p>
+</td></tr>
+<tr id="-5b-5dC_ONTINUE"><td><code><span class="c-builtin">⎕C̲ONTINUE</span></code></td><td><code>Any a =&gt; Error -&gt; Outcome a</code></td><td><p>The handler's answer to a warning: go on from it, with its value. The handler runs where the warning was raised, before any cleanup between it and the trap, so nothing has been undone. Halting a warning passes it outward still a warning; continuing an error raised by <code><span class="c-builtin">⎕S̲IGNAL</span></code> is error[not-resumable], since it has no value to go on with.</p>
+</td></tr>
+<tr id="-5b-5dE_CODE"><td><code><span class="c-builtin">⎕E̲CODE</span></code></td><td><code>Error -&gt; Char</code></td><td><p>The code of a caught error (<code>mine</code> of error[mine]).</p>
+</td></tr>
+<tr id="-5b-5dE_MESSAGE"><td><code><span class="c-builtin">⎕E̲MESSAGE</span></code></td><td><code>Error -&gt; Char</code></td><td><p>The message of a caught error.</p>
+</td></tr>
+<tr id="-5b-5dE_WHERE"><td><code><span class="c-builtin">⎕E̲WHERE</span></code></td><td><code>Error -&gt; Char</code></td><td><p>Where a caught error was raised, as errors print it: the span of source text, <code>start<span class="c-error">.</span><span class="c-error">.</span>end</code>.</p>
+</td></tr>
+<tr id="-5b-5dT_E"><td><code><span class="c-builtin">⎕T̲E</span></code></td><td><code>Unit -&gt; Int</code></td><td><p>The terminal's facts: rows, columns, 1 when output is a terminal, 1 when it does screen control (here, output to a file).</p>
+</td></tr>
+<tr id="-5b-5dK_EY"><td><code><span class="c-builtin">⎕K̲EY</span></code></td><td><code>Unit -&gt; Key</code></td><td><p>One key, without Enter, as a Key (here, the key a): the terminal reads it raw; in the live demo the program waits in the terminal pane. Keys are named in the Terminal library (<code><span class="c-string">&quot;t:&quot;</span> <span class="c-macro">u̲se&lt;</span> <span class="c-string">&quot;Terminal&quot;</span></code>, then <code>ᵗUP</code>, <code>ᵗENTER</code>, ...) and compare with <code><span class="c-symbol">=</span></code>.</p>
+</td></tr>
+<tr id="-5b-5dK_CHAR"><td><code><span class="c-builtin">⎕K̲CHAR</span></code></td><td><code>Key -&gt; Char</code></td><td><p>A printing key's character, or nothing for a named key such as Up.</p>
+</td></tr>
+<tr id="-5b-5dK_NAMED"><td><code><span class="c-builtin">⎕K̲NAMED</span></code></td><td><code>Int -&gt; Key</code></td><td><p>Named key n (1 to 11: Up, Down, Left, Right, Enter, Escape, Backspace, Tab, Delete, Home, End), for the Terminal library, which names them.</p>
+</td></tr>
+<tr id="-5b-5dV_IEW"><td><code><span class="c-builtin">⎕V̲IEW</span></code></td><td><code>Char -&gt; Box Char</code></td><td><p>Source text as the editor and the HTML export see it: a matrix of boxed texts, a row per run of one class, two columns: the decorated text (underlines drawn, as <code>xetal render</code> shows it) and the class (<code>builtin</code>, <code>userfunc</code>, <code>libfunc</code>, <code>variable</code>, <code>lambdaarg</code>, <code>number</code>, <code>exponent</code>, <code>string</code>, <code>symbol</code>, <code>quote</code>, <code>punct</code>, <code>unit</code>, <code>comment</code>, <code>space</code>, <code>macro</code>, <code>error</code>). A program colors code in a picture or a page from it, so the coloring never drifts from the language.</p>
+</td></tr>
+<tr id="-5b-5dL_IST"><td><code><span class="c-builtin">⎕L̲IST</span></code></td><td><code>Char -&gt; Char -&gt; Box Char</code></td><td><p>A top-level list of strings in a TOML file, or an entry that is a vector of texts in a <code><span class="c-error">.</span>xtln</code> file (docs/xtln.md), as boxed texts: <code><span class="c-string">&quot;file&quot;</span> <span class="c-builtin">⎕L̲IST</span> <span class="c-string">&quot;name&quot;</span></code>. Strings only, and nothing in the file is run; a missing list, a value that is not a list of strings, or a file that does not read is error[bad-table], naming the file and the key. A relative path is found beside the file that names it (from the working directory for <code><span class="c-symbol">−</span>e</code> text, as here), so a program reads its data from anywhere.</p>
+</td></tr>
+<tr id="-5b-5dT_ABLE"><td><code><span class="c-builtin">⎕T̲ABLE</span></code></td><td><code>Box Char -&gt; Box Char -&gt; Box Char</code></td><td><p>A table of tables in a TOML file, or an object of objects of texts in a <code><span class="c-error">.</span>xtln</code> file, as a matrix of texts whose rows and columns follow two top-level lists: <code><span class="c-depth0">(</span><span class="c-string">&quot;file&quot;</span> <span class="c-string">&quot;name&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">⎕T̲ABLE</span> <span class="c-depth0">(</span><span class="c-string">&quot;rows&quot;</span> <span class="c-string">&quot;cols&quot;</span><span class="c-depth0">)</span></code>; a cell the file does not have is the empty text. The Rosetta stone reads its idioms this way: <code><span class="c-depth0">(</span><span class="c-string">&quot;data.xtln&quot;</span> <span class="c-string">&quot;source&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">⎕T̲ABLE</span> <span class="c-depth0">(</span><span class="c-string">&quot;idioms&quot;</span> <span class="c-string">&quot;languages&quot;</span><span class="c-depth0">)</span></code>.</p>
+</td></tr>
+<tr id="-5b-5dX_GET"><td><code><span class="c-builtin">⎕X̲GET</span></code></td><td><code>Any a =&gt; (Char, Char) -&gt; a -&gt; a</code></td><td><p>An entry of a <code><span class="c-error">.</span>xtln</code> data file (docs/xtln.md), read when the program runs: <code><span class="c-depth0">(</span><span class="c-string">&quot;file.xtln&quot;</span>, <span class="c-string">&quot;entry&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">⎕X̲GET</span> example</code>. The value has the example's type, which must be fixed where the program is compiled: in a function that takes any type there it is an error, <code>xtln<span class="c-symbol">−</span>type</code>. The entry must have that type, the example's shape (a scalar, or an array of the example's rank) and its field names, or it is an error naming the file, the entry and what differs; the example's values are not used. A relative file is found beside the program. Nothing in the file is run: a file holding anything but values is refused, naming its line.</p>
+</td></tr>
+<tr id="-5b-5dX_PUT"><td><code><span class="c-builtin">⎕X̲PUT</span></code></td><td><code>Any a =&gt; Char -&gt; (Char, a) -&gt; Int</code></td><td><p>Write an entry to a <code><span class="c-error">.</span>xtln</code> file in the canonical form: <code><span class="c-string">&quot;file.xtln&quot;</span> <span class="c-builtin">⎕X̲PUT</span> <span class="c-depth0">(</span><span class="c-string">&quot;entry&quot;</span>, value<span class="c-depth0">)</span></code> replaces the entry of that name, or comes after the others, and keeps the rest of the file; it gives the file's length in characters. The value's type, fixed where the program is compiled, says how an empty array is written (<code><span class="c-number">0</span> <span class="c-builtin">r̲eshape</span> <span class="c-number">0.0</span></code>).</p>
+</td></tr>
+<tr id="-5b-5dX_TEXT"><td><code><span class="c-builtin">⎕X̲TEXT</span></code></td><td><code>(Char, Char) -&gt; Char</code></td><td><p>An entry of a <code><span class="c-error">.</span>xtln</code> file as text, written as <code><span class="c-error">.</span>xtln</code> writes it, whatever its type: what to read further (<code><span class="c-builtin">n̲umbers</span></code>) where a program has no type to give.</p>
+</td></tr>
+<tr id="-5b-5dE_VENT"><td><code><span class="c-builtin">⎕E̲VENT</span></code></td><td><code>Unit -&gt; Event</code></td><td><p>The next event from the host, as an Event: a tick of the clock, a pointer down, move, up or click, a key, or <code>end</code> when there are no more. The command line reads them one per line from standard input or <code><span class="c-symbol">−</span><span class="c-symbol">−</span>events FILE</code> (<code>tick <span class="c-number">0.016</span></code>, <code>down <span class="c-number">120</span> <span class="c-number">80</span></code>, <code>key Up</code>); in the live demo the page gives ticks on each frame and the keys pressed. A program that draws loops on them: <code>e ← <span class="c-builtin">⎕E̲VENT</span> @</code>, update, <code><span class="c-builtin">⎕S̲HOW</span></code>, again, until <code><span class="c-builtin">⎕E̲KIND</span> e</code> is <code>end</code>. Here the next event is <code>down <span class="c-number">120</span> <span class="c-number">80</span></code>.</p>
+</td></tr>
+<tr id="-5b-5dE_KIND"><td><code><span class="c-builtin">⎕E̲KIND</span></code></td><td><code>Event -&gt; Char</code></td><td><p>What kind an event is, as text: <code>tick</code>, <code>down</code>, <code>move</code>, <code>up</code>, <code>click</code>, <code>key</code>, <code>choose</code> (a choice in the host's controls, <code><span class="c-builtin">⎕E̲AT</span></code> giving which list and which item) or <code>end</code>.</p>
+</td></tr>
+<tr id="-5b-5dE_AT"><td><code><span class="c-builtin">⎕E̲AT</span></code></td><td><code>Event -&gt; Float</code></td><td><p>An event's numbers: <code>x y</code> for a pointer, the seconds since the last tick for a tick, the list and the item for a choice, none for a key or the end.</p>
+</td></tr>
+<tr id="-5b-5dE_KEY"><td><code><span class="c-builtin">⎕E̲KEY</span></code></td><td><code>Event -&gt; Key</code></td><td><p>A key event's key (<code><span class="c-builtin">⎕K̲CHAR</span></code> reads its character); an error for the other kinds. Here the events are <code>down <span class="c-number">120</span> <span class="c-number">80</span></code> then <code>key a</code>.</p>
+</td></tr>
+<tr id="-5b-5dC_OLOR"><td><code><span class="c-builtin">⎕C̲OLOR</span></code></td><td><code>Int -&gt; Color</code></td><td><p>Color n (1 to 8: black, red, green, yellow, blue, magenta, cyan, white), for the Terminal library, which names them (<code>ᵗRED</code>).</p>
+</td></tr>
+<tr id="-5b-5dS_CALE"><td><code><span class="c-builtin">⎕S̲CALE</span></code></td><td><code>Int -&gt; Scale</code></td><td><p>Color scale n for <code><span class="c-builtin">⎕N̲GRID</span></code> (1 gray, 2 heat, 3 diverging), for the Svg library, which names them (<code>ᵛHEAT</code>).</p>
+</td></tr>
+<tr id="-5b-5dF_G"><td><code><span class="c-builtin">⎕F̲G</span></code></td><td><code>Color -&gt; Char -&gt; Char</code></td><td><p>Text in a foreground color: the text wrapped in the codes a terminal (or the live demo's grid) colors it with; print it to see it. Here, its length: five characters on each side of the text.</p>
+</td></tr>
+<tr id="-5b-5dB_G"><td><code><span class="c-builtin">⎕B̲G</span></code></td><td><code>Color -&gt; Char -&gt; Char</code></td><td><p>Text on a background color, as []F_G does the foreground.</p>
+</td></tr>
+<tr id="-5b-5dB_OLD"><td><code><span class="c-builtin">⎕B̲OLD</span></code></td><td><code>Char -&gt; Char</code></td><td><p>Text in bold (wrapped in its codes, as []F_G).</p>
+</td></tr>
+<tr id="-5b-5dA_T"><td><code><span class="c-builtin">⎕A̲T</span></code></td><td><code>Int -&gt; Char -&gt; Char</code></td><td><p>Text placed at a row and a column (1-origin), for a program that draws a screen: the code moving the cursor there, then the text.</p>
+</td></tr>
+<tr id="-5b-5dC_LS"><td><code><span class="c-builtin">⎕C̲LS</span></code></td><td><code>Unit -&gt; Char</code></td><td><p>The text that clears the screen and moves the cursor home; print it.</p>
+</td></tr>
+<tr id="f_ormat"><td><code><span class="c-builtin">f̲ormat</span></code></td><td><code>a -&gt; Char</code></td><td><p>A value as the text it prints as.</p>
+</td></tr>
+<tr id="n_umbers"><td><code><span class="c-builtin">n̲umbers</span></code></td><td><code>Char -&gt; Float</code></td><td><p>The numbers in a text, as Floats.</p>
+</td></tr>
+<tr id="-5b-5dR_EJECT"><td><code><span class="c-builtin">⎕R̲EJECT</span></code></td><td><code>Char -&gt; Char -&gt; Char</code></td><td><p>Fail the macro call being expanded: the left text is a code and where to report it (call, left or right), the right text the message.</p>
+</td></tr>
+<tr id="-5b-5dS_TATEMENT"><td><code><span class="c-builtin">⎕S̲TATEMENT</span></code></td><td><code>Truthy a =&gt; Unit -&gt; a</code></td><td><p>Whether the call being expanded stands as a statement of its own.</p>
+</td></tr>
+<tr id="-5b-5dF_ILE"><td><code><span class="c-builtin">⎕F̲ILE</span></code></td><td><code>Unit -&gt; Char</code></td><td><p>The file the call being expanded is written in (<code>@ <span class="c-macro">f̲ile&lt;</span> @</code>).</p>
+</td></tr>
+<tr id="-5b-5dL_INE"><td><code><span class="c-builtin">⎕L̲INE</span></code></td><td><code>Unit -&gt; Int</code></td><td><p>The line the call being expanded is written on (<code>@ <span class="c-macro">l̲ine&lt;</span> @</code>).</p>
+</td></tr>
+<tr id="-5b-5dI_NCLUDE"><td><code><span class="c-builtin">⎕I̲NCLUDE</span></code></td><td><code>Char -&gt; Char</code></td><td><p>The text of a file, by a path relative to the file the call being expanded is written in (<code>@ <span class="c-macro">i̲nclude&lt;</span> <span class="c-string">&quot;data.txt&quot;</span></code>).</p>
+</td></tr>
+<tr id="-5b-5dC_FG"><td><code><span class="c-builtin">⎕C̲FG</span></code></td><td><code>Truthy a =&gt; Char -&gt; a</code></td><td><p>Whether a configuration fact holds: the platform (cli or web) or a flag set with <code>xetal <span class="c-symbol">−</span><span class="c-symbol">−</span>cfg NAME</code> (<code>@ <span class="c-macro">c̲fg&lt;</span> <span class="c-string">&quot;web&quot;</span></code>).</p>
+</td></tr>
+<tr id="-5b-5dG_ENSYM"><td><code><span class="c-builtin">⎕G̲ENSYM</span></code></td><td><code>Char -&gt; Char</code></td><td><p>A fresh name for a macro's text: <code><span class="c-builtin">⎕G̲ENSYM</span> <span class="c-string">&quot;t&quot;</span></code> gives <code>g1:t</code>, then <code>g2:t</code>, numbered in the order calls are expanded in the file, so a macro can bind a name of its own around your text without capturing yours; names a macro writes otherwise stay as written. The argument is a plain name (<code>t</code>, <code><span class="c-builtin">s̲um</span></code>), else <code>bad<span class="c-symbol">−</span>gensym</code>.</p>
+</td></tr>
+<tr id="-5b-5dG_RID"><td><code><span class="c-builtin">⎕G̲RID</span></code></td><td><code>Eq a =&gt; a -&gt; Char</code></td><td><p>An array as a picture, returned as SVG text: a vector as one row of cells, a matrix as a grid, a rank-3 array as frames shown in turn. Numbers that are all 0 or 1 draw their 1s dark; other numbers are colored from the least (dark purple) to the greatest (yellow); characters are drawn in their cells. A frame of more than 64 by 64 numbers is drawn as an image, a pixel per cell.</p>
+</td></tr>
+<tr id="-5b-5dN_GRID"><td><code><span class="c-builtin">⎕N̲GRID</span></code></td><td><code>Num a =&gt; Scale -&gt; a -&gt; Char</code></td><td><p>Numbers on a grid, returned as SVG text: <code>s <span class="c-builtin">⎕N̲GRID</span> m</code> lays out a vector, matrix or frames as <code><span class="c-builtin">⎕G̲RID</span></code> does, fills each cell from the color scale s (gray light to dark, heat dark purple to yellow, diverging blue through white to red around 0) and writes its number in it, in dark ink on a light fill and light ink on a dark one.</p>
+</td></tr>
+<tr id="-5b-5dP_ATH"><td><code><span class="c-builtin">⎕P̲ATH</span></code></td><td><code>Num a =&gt; a -&gt; Char</code></td><td><p>Points as a picture, returned as SVG text: 2 rows, x over y, joined in order and fitted into a 400-pixel picture with y pointing up; a rank-3 array is frames of paths shown in turn.</p>
+</td></tr>
+<tr id="-5b-5dS_HOW"><td><code><span class="c-builtin">⎕S̲HOW</span></code></td><td><code>Char -&gt; Char</code></td><td><p>Show a picture, and return it: the command line writes it to a numbered file (<code><span class="c-symbol">−</span><span class="c-symbol">−</span>draw DIR</code>, else <code>XETAL<span class="c-error">_</span>DRAW</code>, else the current directory), the browser shows it beside the program.</p>
+</td></tr>
+<tr id="s_hape"><td><code><span class="c-builtin">s̲hape</span></code></td><td><code>a -&gt; Int</code></td><td><p>The length of each axis.</p>
+</td></tr>
+<tr id="t_ally"><td><code><span class="c-builtin">t̲ally</span></code></td><td><code>a -&gt; Int</code></td><td><p>How many items along the first axis: the rows of a matrix. With a subscript it counts along that axis only when the result keeps a rank the rule allows: <code><span class="c-builtin">t̲ally₂</span></code> would drop two ranks, an error. Of a string it counts characters, which are Unicode code points, not bytes and not always glyphs: an accent written as a separate combining mark counts as one more (docs/xetal-strings.md).</p>
+</td></tr>
+<tr id="r_ankOf"><td><code><span class="c-builtin">r̲ankOf</span></code></td><td><code>a -&gt; Int</code></td><td><p>The number of axes, <code><span class="c-builtin">t̲ally</span> <span class="c-builtin">s̲hape</span> v</code>: 0 for a scalar (a box too), 1 for a vector, 2 for a matrix.</p>
+</td></tr>
+<tr id="r_ange"><td><code><span class="c-builtin">r̲ange</span></code></td><td><code>Int -&gt; Int</code></td><td><p>The numbers 1 to n.</p>
+</td></tr>
+<tr id="o_ffsets"><td><code><span class="c-builtin">o̲ffsets</span></code></td><td><code>Int -&gt; Int</code></td><td><p>The numbers 0 to n - 1.</p>
+</td></tr>
+<tr id="f_irst"><td><code><span class="c-builtin">f̲irst</span></code></td><td><code>a -&gt; a</code></td><td><p>The first item along the first axis: the first row. With a subscript, along that axis: <code><span class="c-builtin">f̲irst₂</span></code> is the first column.</p>
+</td></tr>
+<tr id="r_avel"><td><code><span class="c-builtin">r̲avel</span></code></td><td><code>a -&gt; a</code></td><td><p>Every item as one vector, row after row. With axis 2, column after column.</p>
+</td></tr>
+<tr id="r_eshape"><td><code><span class="c-builtin">r̲eshape</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>The items of the right argument, taken in order and repeated as needed, into the shape on the left.</p>
+</td></tr>
+<tr id="t_ake"><td><code><span class="c-builtin">t̲ake</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>The first n items (the last n for a negative n) along the first axis, or along the subscript's axis. Taking more than there are pads with 0 or a space (APL's overtake; <code><span class="c-builtin">t̲akeExact</span></code> fails instead); an empty text pads with spaces, while an empty array of numbers is <code>error<span class="c-depth0">[</span>empty<span class="c-depth0">]</span></code> (it does not record Int, Float or Bool).</p>
+</td></tr>
+<tr id="d_rop"><td><code><span class="c-builtin">d̲rop</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>All but the first n items (the last n for a negative n), along the first axis or the subscript's. Dropping more than there are gives an empty array (<code><span class="c-builtin">d̲ropExact</span></code> fails instead).</p>
+</td></tr>
+<tr id="s_elect"><td><code><span class="c-builtin">s̲elect</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>The items at the given positions (from 1) along the first axis, or along the subscript's axis. This is how to index: a position outside the array is an error, never a wrong or padded item (<code><span class="c-builtin">i̲nBounds?</span></code> tests positions first).</p>
+</td></tr>
+<tr id="t_akeExact"><td><code><span class="c-builtin">t̲akeExact</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>Like <code><span class="c-builtin">t̲ake</span></code>, but a count larger than the array (from either end) is <code>error<span class="c-depth0">[</span>index<span class="c-depth0">]</span></code>, never padding: the cut to use when the items must be there.</p>
+</td></tr>
+<tr id="d_ropExact"><td><code><span class="c-builtin">d̲ropExact</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>Like <code><span class="c-builtin">d̲rop</span></code>, but a count larger than the array (from either end) is <code>error<span class="c-depth0">[</span>index<span class="c-depth0">]</span></code>, never an empty result.</p>
+</td></tr>
+<tr id="i_nBounds-3f"><td><code><span class="c-builtin">i̲nBounds?</span></code></td><td><code>Truthy b =&gt; Int -&gt; a -&gt; b</code></td><td><p>Whether each position on the left is one <code><span class="c-builtin">s̲elect</span></code> would find in the leading axis of the right (from 1 to its length): the test for an index that comes from data. For another axis, compare with its extent (<code>i <span class="c-symbol">≤</span> <span class="c-number">2</span> <span class="c-builtin">s̲elect</span> <span class="c-builtin">s̲hape</span> M</code>).</p>
+</td></tr>
+<tr id="a_mend"><td><code><span class="c-builtin">a̲mend</span></code></td><td><code>a -&gt; (Int, a) -&gt; a</code></td><td><p>Amend: a new array with the items at the given positions (from 1) replaced, the array itself unchanged. The positions and the values come as a tuple: one value for each position, or one value for them all; a position given twice takes its last value. With a subscript the positions go along that axis, each value a cell along it. A position outside the array is an error.</p>
+</td></tr>
+<tr id="r_eplicate"><td><code><span class="c-builtin">r̲eplicate</span></code></td><td><code>Truthy a =&gt; a -&gt; b -&gt; b</code></td><td><p>Replicate: each item (each row of a matrix) repeated as many times as its count on the left, so a 0 drops it and a mask of 1s and 0s keeps the items where it is 1; one count extends to every item, and with a subscript the counts go along that axis. A negative count is an error.</p>
+</td></tr>
+<tr id="c_at"><td><code><span class="c-builtin">c̲at</span></code></td><td><code>a -&gt; a -&gt; a</code></td><td><p>Join along the first axis, or with a subscript along that axis of both arguments: <code><span class="c-builtin">c̲at₂</span></code> puts matrices side by side. The other axes must match; a single value extends, and an argument of one rank less is one row (or, along axis 2, one column).</p>
+</td></tr>
+<tr id="r_equireShape"><td><code><span class="c-builtin">r̲equireShape</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>A shape check: the value on the right, unchanged, when its shape is the extents on the left, and an error naming both shapes otherwise. A macro can emit it after a step whose shape it promises, and <code>xetal lint</code> reads it as a fact: from there on the value has that shape, so a later mismatch is found before the program runs (<code>shape<span class="c-symbol">−</span>mismatch</code>).</p>
+</td></tr>
+<tr id="r_-2f"><td><code><span class="c-builtin">r̲/</span></code></td><td><code>(a -&gt; a -&gt; a) -&gt; a -&gt; a</code></td><td><p>Reduce: combine the items along the first axis with the function, from the right (<code><span class="c-symbol">'</span><span class="c-symbol">−</span> <span class="c-builtin">r̲/</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span></code> is 1 - (2 - 3)). On a matrix that combines the rows. A subscript picks the axis; two digits reduce both axes.</p>
+</td></tr>
+<tr id="s_-5c"><td><code><span class="c-builtin">s̲\</span></code></td><td><code>(a -&gt; a -&gt; a) -&gt; a -&gt; a</code></td><td><p>Scan: every running reduce, the last being the whole reduce. On a matrix down the rows; with a subscript along that axis.</p>
+</td></tr>
+<tr id="e_ach"><td><code><span class="c-builtin">e̲ach</span></code></td><td><code>(a -&gt; b) -&gt; a -&gt; b</code></td><td><p>Apply a function to every item. Given a dyadic function it pairs items of two arrays.</p>
+</td></tr>
+<tr id="m_ap"><td><code><span class="c-builtin">m̲ap</span></code></td><td><code>Any b =&gt; (a -&gt; b) -&gt; a -&gt; Box b</code></td><td><p>Map: the function on each item, every result boxed, so the function may give an array (e_ach wants one value per item). A function giving a tuple makes a vector of boxed tuples, the array of tuples (e_ach cannot hold them).</p>
+</td></tr>
+<tr id="t_able"><td><code><span class="c-builtin">t̲able</span></code></td><td><code>(a -&gt; b -&gt; c) -&gt; a -&gt; b -&gt; c</code></td><td><p>Every pairing of an item on the left with one on the right (APL's outer product): the result has both shapes.</p>
+</td></tr>
+<tr id="i_nner"><td><code><span class="c-builtin">i̲nner</span></code></td><td><code>(a -&gt; b -&gt; c) -&gt; (c -&gt; c -&gt; c) -&gt; a -&gt; b -&gt; c</code></td><td><p>Inner product: <code>A <span class="c-symbol">'</span><span class="c-symbol">+</span> <span class="c-symbol">'</span><span class="c-symbol">×</span> <span class="c-builtin">i̲nner</span> B</code> is matrix multiplication (the last axis of A with the first of B).</p>
+</td></tr>
+<tr id="c_ompose"><td><code><span class="c-builtin">c̲ompose</span></code></td><td><code>(Any a, Any b, Any c) =&gt; (a -&gt; b) -&gt; (b -&gt; c) -&gt; a -&gt; c</code></td><td><p><code><span class="c-quote">'</span>f <span class="c-quote">'</span>g <span class="c-builtin">c̲ompose</span> x</code> is f applied to g applied to x; the atop train <code><span class="c-depth0">[</span>f g<span class="c-depth0">]</span> x</code> is the same.</p>
+</td></tr>
+<tr id="t_hen"><td><code><span class="c-builtin">t̲hen</span></code></td><td><code>(Any a, Any b, Any c) =&gt; (a -&gt; b) -&gt; (c -&gt; a) -&gt; c -&gt; b</code></td><td><p><code><span class="c-quote">'</span>f <span class="c-quote">'</span>g <span class="c-builtin">t̲hen</span> x</code> is g applied to f applied to x: composition in pipeline order, f then g, as Haskell's <code><span class="c-symbol">&gt;</span><span class="c-symbol">&gt;</span><span class="c-symbol">&gt;</span></code> and F#'s <code><span class="c-symbol">&gt;</span><span class="c-symbol">&gt;</span></code>. It applies the function written first first; <code><span class="c-builtin">c̲ompose</span></code> applies the one nearest its name first. Given one operand, <code><span class="c-quote">'</span>g <span class="c-builtin">t̲hen</span></code> is &quot;then g&quot;.</p>
+</td></tr>
+<tr id="s_wap"><td><code><span class="c-builtin">s̲wap</span></code></td><td><code>(Any a, Any b, Any c) =&gt; (a -&gt; b -&gt; c) -&gt; b -&gt; a -&gt; c</code></td><td><p><code>x <span class="c-quote">'</span>f <span class="c-builtin">s̲wap</span> y</code> is <code>y f x</code>: the arguments swapped.</p>
+</td></tr>
+<tr id="p_ower"><td><code><span class="c-builtin">p̲ower</span></code></td><td><code>Any a =&gt; (a -&gt; a) -&gt; Int -&gt; a -&gt; a</code></td><td><p><code>n <span class="c-quote">'</span>f <span class="c-builtin">p̲ower</span> x</code> applies f to x n times; <code><span class="c-builtin">f̲</span><span class="c-error">^</span><span class="c-error">n</span></code> is the same with a literal count. The value may be a tuple, a state of several arrays that each step takes apart with a pattern.</p>
+</td></tr>
+<tr id="n_wise"><td><code><span class="c-builtin">n̲wise</span></code></td><td><code>Any a =&gt; (a -&gt; a -&gt; a) -&gt; Int -&gt; a -&gt; a</code></td><td><p>N-wise reduction: <code>n <span class="c-quote">'</span>f <span class="c-builtin">n̲wise</span> v</code> reduces f over every window of n consecutive items (rows of a matrix), as <code><span class="c-builtin">r̲/</span></code> reduces, so <code><span class="c-number">2</span> <span class="c-symbol">'</span><span class="c-symbol">−</span></code> gives the differences of neighbors and <code><span class="c-number">3</span> <span class="c-symbol">'</span><span class="c-symbol">+</span></code> moving sums. A negative n reverses each window first; a window of n is longer than the items by at most one (n of one more gives none, 0 the identity once more than there are items).</p>
+</td></tr>
+<tr id="r_ank"><td><code><span class="c-builtin">r̲ank</span></code></td><td><code>(Any a, Any b) =&gt; (a -&gt; b) -&gt; Int -&gt; a -&gt; b</code></td><td><p>The rank form: <code>k <span class="c-quote">'</span>f <span class="c-builtin">r̲ank</span> x</code> applies f to each rank-k cell of x (the cells made of its last k axes, so 1 means each row of a matrix and 0 each item) and puts the results back along x's other axes, padded as <code><span class="c-builtin">m̲ix</span></code> pads them when they differ in length. A negative k counts the leading axes instead: -1 is each major cell. A reduce along the last axis, whatever the rank, is the rank form with k 1.</p>
+</td></tr>
+<tr id="i_ndexOf"><td><code><span class="c-builtin">i̲ndexOf</span></code></td><td><code>Eq a =&gt; a -&gt; a -&gt; Int</code></td><td><p>Where each item of the right argument is first found among the items of the left, from 1; one past the end when it is not there.</p>
+</td></tr>
+<tr id="m_ember-3f"><td><code><span class="c-builtin">m̲ember?</span></code></td><td><code>(Eq a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>Whether each item of the left is among the items of the right.</p>
+</td></tr>
+<tr id="m_atch"><td><code><span class="c-builtin">m̲atch</span></code></td><td><code>(Match a, Truthy b) =&gt; a -&gt; a -&gt; b</code></td><td><p>Whether both sides have the same shape and equal items (APL's match): one result for the whole arrays, where <code><span class="c-symbol">=</span></code> compares item by item. The same items in another shape do not match. Tuples match part by part, each part as a whole array (<code><span class="c-symbol">=</span></code> does not reach into a tuple).</p>
+</td></tr>
+<tr id="u_nique"><td><code><span class="c-builtin">u̲nique</span></code></td><td><code>Eq a =&gt; a -&gt; a</code></td><td><p>The items without repeats, in first-seen order.</p>
+</td></tr>
+<tr id="w_ithout"><td><code><span class="c-builtin">w̲ithout</span></code></td><td><code>Eq a =&gt; a -&gt; a -&gt; a</code></td><td><p>The items of x that are not among the items of y, in x's order, duplicates kept (the rows of a matrix x not among y's rows, y read as <code><span class="c-builtin">i̲ndexOf</span></code> reads it).</p>
+</td></tr>
+<tr id="s_ort"><td><code><span class="c-builtin">s̲ort</span></code></td><td><code>Ord a =&gt; a -&gt; a</code></td><td><p>The items in ascending order (the rows of a matrix, compared in order); with a subscript, sorted along that axis.</p>
+</td></tr>
+<tr id="g_rade"><td><code><span class="c-builtin">g̲rade</span></code></td><td><code>Ord a =&gt; a -&gt; Int</code></td><td><p>The positions that would sort the items: <code><span class="c-depth0">(</span><span class="c-builtin">g̲rade</span> v<span class="c-depth0">)</span> <span class="c-builtin">s̲elect</span> v</code> is <code><span class="c-builtin">s̲ort</span> v</code>.</p>
+</td></tr>
+<tr id="w_here"><td><code><span class="c-builtin">w̲here</span></code></td><td><code>Truthy a =&gt; a -&gt; Int</code></td><td><p>The positions of the 1s in a vector.</p>
+</td></tr>
+<tr id="e_nclose"><td><code><span class="c-builtin">e̲nclose</span></code></td><td><code>Any a =&gt; a -&gt; Box a</code></td><td><p>Enclose: the whole value as one item, a box, so arrays can be items of other arrays; a strand of strings encloses each string. A nested array prints in frames, as APL2's DISPLAY draws them (shown here as <code>xetal <span class="c-symbol">−</span><span class="c-symbol">−</span>ascii</code> draws them; a terminal gets box characters): an arrow along the top, a down arrow for each leading axis, and a mark at the bottom for what it holds (<code><span class="c-error">~</span></code> numbers, <code>e</code> boxes). A tuple is no array item, but it can be boxed: <code><span class="c-builtin">e̲nclose</span> <span class="c-depth0">(</span><span class="c-number">1</span>, <span class="c-number">2.5</span><span class="c-depth0">)</span></code> is a box of type <code>Box <span class="c-depth0">(</span>Int, Float<span class="c-depth0">)</span></code>.</p>
+</td></tr>
+<tr id="d_isclose"><td><code><span class="c-builtin">d̲isclose</span></code></td><td><code>Any a =&gt; Box a -&gt; a</code></td><td><p>Disclose: what a box holds. It opens one box (select one item first).</p>
+</td></tr>
+<tr id="m_ix"><td><code><span class="c-builtin">m̲ix</span></code></td><td><code>Any a =&gt; Box a -&gt; a</code></td><td><p>Mix: an array of boxes as one array, the boxes' axes first and the items' after. An item of lower rank gets leading axes of length 1, and a shorter one is padded at the end with its kind's fill (0 for numbers, a space for characters), so ragged results of <code><span class="c-builtin">m̲ap</span></code> become a matrix.</p>
+</td></tr>
+<tr id="e_nlist"><td><code><span class="c-builtin">e̲nlist</span></code></td><td><code>Any a =&gt; Box a -&gt; a</code></td><td><p>Enlist: the items of every box, raveled and joined into one vector (a raze); one level of boxing goes, so a box of boxes enlists in two calls. The boxes' kind is kept even when they are all empty; no boxes at all gives an empty number vector, as <code><span class="c-builtin">m̲ix</span></code> does.</p>
+</td></tr>
+<tr id="g_lyphs"><td><code><span class="c-builtin">g̲lyphs</span></code></td><td><code>Char -&gt; Box Char</code></td><td><p>Glyphs: a text split into what a reader sees as one character each, Unicode's extended grapheme clusters (UAX 29), one box per glyph. A letter with a separate accent, an emoji with a skin tone, a joined emoji or a flag is one glyph of several code points, so <code><span class="c-builtin">t̲ally</span> <span class="c-builtin">g̲lyphs</span> t</code> counts what a person sees while <code><span class="c-builtin">t̲ally</span> t</code> counts code points; every array function then works by glyph, and <code><span class="c-builtin">e̲nlist</span></code> joins the glyphs back (docs/xetal-strings.md).</p>
+</td></tr>
+<tr id="d_isplay"><td><code><span class="c-builtin">d̲isplay</span></code></td><td><code>a -&gt; Char</code></td><td><p>Display: any value as APL2's DISPLAY draws it, as a character matrix, flat arrays framed too: an arrow along the top, a down arrow for each leading axis, and a mark at the bottom for what it holds (<code><span class="c-error">~</span></code> numbers, a plain line characters, <code>e</code> boxes); a simple scalar is itself. <code>xetal <span class="c-symbol">−</span><span class="c-symbol">−</span>box</code> prints every array result this way (shown here as <code>xetal <span class="c-symbol">−</span><span class="c-symbol">−</span>ascii</code> draws them).</p>
+</td></tr>
+<tr id="p_artition"><td><code><span class="c-builtin">p̲artition</span></code></td><td><code>Truthy a =&gt; a -&gt; b -&gt; Box b</code></td><td><p>Partition: the items (rows of a matrix) cut into pieces by the keys on the left, one per item: a new piece starts where the key goes up, and an item with key 0 is left out, so a mask of 1s and 0s cuts out the runs of 1s. Each piece is a box; one key extends to every item.</p>
+</td></tr>
+<tr id="e_ncode"><td><code><span class="c-builtin">e̲ncode</span></code></td><td><code>Int -&gt; Int -&gt; Int</code></td><td><p>Encode: the digits of a number in the radix on the left, most significant first (APL's encode). Radixes may differ from digit to digit (hours, minutes, seconds), a radix of 0 takes all that is left, and digits beyond the radix are dropped. A vector gives one column of digits per item. A negative number takes floored remainders, as in APL: each digit is 0 or more and below its radix, so in base 2 the digits are its two's complement, and a leading 0 radix keeps the sign.</p>
+</td></tr>
+<tr id="d_ecode"><td><code><span class="c-builtin">d̲ecode</span></code></td><td><code>Num a =&gt; a -&gt; a -&gt; a</code></td><td><p>Decode: the number whose digits, in the radix on the left, are on the right (APL's decode), the inverse of <code><span class="c-builtin">e̲ncode</span></code>. One radix extends to every digit; a matrix gives one number per column. It is Horner's rule on any numbers, radix and digits of one type, so on Floats <code>x <span class="c-builtin">d̲ecode</span> <span class="c-builtin">r̲ev</span> c</code> is the polynomial with coefficients c (lowest first) at x.</p>
+</td></tr>
+<tr id="r_ev"><td><code><span class="c-builtin">r̲ev</span></code></td><td><code>a -&gt; a</code></td><td><p>Reverse the order of the items along the first axis (the rows of a matrix), or along the subscript's axis.</p>
+</td></tr>
+<tr id="o_-2d"><td><code><span class="c-builtin">o̲-</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>Rotate: shift the items round by n (APL's rotate); positive n moves items toward the front. Along the first axis by default, so a matrix's rows move; with a subscript along that axis. A list of amounts gives one result per amount.</p>
+</td></tr>
+<tr id="o_-5c"><td><code><span class="c-builtin">o̲\</span></code></td><td><code>a -&gt; a</code></td><td><p>Transpose: reverse the order of the axes, so a matrix's rows become its columns; a vector or a single value is unchanged. A subscript of two axes swaps just those two.</p>
+</td></tr>
+<tr id="t_ranspose"><td><code><span class="c-builtin">t̲ranspose</span></code></td><td><code>Int -&gt; a -&gt; a</code></td><td><p>Permute the axes: the left argument lists each axis once, and axis i of the right argument becomes the axis that item i of the list names (APL's dyadic transpose), so <code><span class="c-number">3</span> <span class="c-number">1</span> <span class="c-number">2</span></code> moves axis 1 to the end. Listing the axes in reverse is <code><span class="c-builtin">o̲\</span></code>.</p>
+</td></tr>
+</table>
+</main>
+</body>
+</html>
