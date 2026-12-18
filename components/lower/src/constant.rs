@@ -191,7 +191,7 @@ impl Translator {
         let mut result = None;
         let mut keep = |value: &xetal_value::Value<'_>| result = owned(value, hint);
         let status = xetal_step::Machine::new(&p, &mut output, xetal_arith::Rng::seeded(1))
-            .hooks(Some(&mut keep), None)
+            .hooks(Some(&mut keep), None, None)
             .run(1_000_000)
             .ok()?;
         if status == xetal_step::Status::Done {
