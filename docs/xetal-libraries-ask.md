@@ -700,8 +700,10 @@ only, and the Apple column of the glass benchmark stays empty.
 
 ## RL12: the underline rename without RL7, for the GPU pin
 
-Status: requested here on 2026-12-17 (the user chose this route), not
-acknowledged upstream. Intended owner: X_eTaL-libraries. No language
+Status: landed 2026-12-17 as dc65b9e on X_eTaL-libraries' branch
+`gpu/8bd438d-underline` (requested the same day; the user chose this
+route). Checked here: its parent is 8bd438d and its library files differ
+from 8bd438d by the renames alone. XETAL_LIBRARIES_COMMIT pins it. Intended owner: X_eTaL-libraries. No language
 change and no new function: one commit, on a branch or a tag.
 
 Why: X_eTaL from 454116e8 (D253) makes a function name underlined on a

@@ -2,7 +2,8 @@
 
 ## Committed dependencies
 
-XETAL_LIBRARIES_COMMIT pins X_eTaL-libraries 8bd438d, which includes
+XETAL_LIBRARIES_COMMIT pins X_eTaL-libraries dc65b9e (8bd438d with the
+underline renames only, branch gpu/8bd438d-underline, RL12), which includes
 Vector3 (RL1, 202ed3e), Extrusion (RL2, f28e7ca), Scene (RL3, 6e58863)
 and opaque RayTrace (RL4, 128e557), with readable a/e glyphs from
 RL2a (811cadd), Scene v2/sphere geometry (RL6, 2c08dfd) and bounded
