@@ -1,0 +1,8 @@
+number = 74
+slug = "xetal-bump-e1570044"
+status = "pending"
+description = "Move the X_eTaL pin from d136067 to e1570044 (main, 2026-12-31; nine commits:..."
+role = "production"
+context_files = []
+created_at = "2027-01-01T08:18:58"
+commits = []
