@@ -12,6 +12,7 @@ complete, saga archive).
 
 ## 2027-01-01
 
+- 09:05 `fix` scripts/test-cornell.py no longer asserts the Cornell recording's pins equal the live XETAL_COMMIT and XETAL_LIBRARIES_COMMIT: a recorded entry pins the commits it was made at and stays there when the repository moves on, as every other recording test already treats it; the coupling broke the gate at the first pin bump after the recording.
 - 08:22 `docs` Correct the two step 052 CHANGES timestamps to the committed times.
 - 08:19 `plan` Add steps 074 xetal-bump-e1570044 and 075 glass-within-f32, the cloud X_eTaL agent's boundary asks; insert cannot shift the completed cloud-lane steps, so they are added at the end to be closed out of order, as those were.
 - 08:15 `chore` Step 052 ray-bench closed (9c2a512); the cursor moves to step 053 ray-region-residency.

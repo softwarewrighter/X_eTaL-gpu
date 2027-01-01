@@ -57,10 +57,11 @@ def main():
     assert hashlib.sha256(scene_bytes).hexdigest() == provenance["scene_sha256"]
     assert "CC0" in (assets / "source/LICENSE.txt").read_text()
     assert manifest["provenance"] == provenance
+    # The recording pins the commits it was made at; like every recorded
+    # entry it stays at them when the repository's live pins move on.
     for key in ("xetal", "libraries"):
         assert len(manifest[key]) == 40
-    assert manifest["xetal"] == (ROOT / "XETAL_COMMIT").read_text().strip()
-    assert manifest["libraries"] == (ROOT / "XETAL_LIBRARIES_COMMIT").read_text().strip()
+        assert all(c in "0123456789abcdef" for c in manifest[key])
 
     # The committed derived reference scene matches the derivation.
     derived = reference.derive(scene_bytes.decode(), w)
