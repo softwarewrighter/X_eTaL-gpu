@@ -1,6 +1,6 @@
 number = 51
 slug = "ray-live-benchmark"
-status = "pending"
+status = "in-progress"
 description = "Deliver the benchmark/test entry in the live ray-tracing demo: convert a smal..."
 role = "production"
 context_files = []

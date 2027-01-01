@@ -41,9 +41,9 @@ class Sources(HTMLParser):
 page=ROOT/"pages/ray-tracing"
 s=Sources()
 s.feed((page/"index.html").read_text())
-expected={"pipes-rtx":["geometry.xtl","function.xtl"],"glass-rtx":["scene.xtl"],"logo-gpu":["scene.xtl"],"logo-still":["scene.xtl"],"image-pair":["scene.xtl"],"logo":["scene.xtl"]}
+expected={"pipes-rtx":["geometry.xtl","function.xtl"],"glass-rtx":["scene.xtl"],"logo-gpu":["scene.xtl"],"logo-still":["scene.xtl"],"image-pair":["scene.xtl"],"logo":["scene.xtl"],"cornell":["scene.xtl","reference.pbrt","source/scene-v4.pbrt"]}
 assert s.groups.keys()==expected.keys(), s.groups.keys()
-assert s.inside["pipes-rtx"]=="pipes" and s.inside["glass-rtx"]=="glass"
+assert s.inside["pipes-rtx"]=="pipes" and s.inside["glass-rtx"]=="glass" and s.inside["cornell"]=="benchmark"
 for recording, files in expected.items():
     links=s.groups[recording]
     m=json.loads((ROOT/"site-assets/ray"/recording/"manifest.json").read_text())
@@ -67,4 +67,4 @@ for recording, files in expected.items():
 for name, text in [("home",(ROOT/"pages/index.html").read_text()),("gallery",(page/"index.html").read_text())]:
     dialog=re.search(r'<dialog id="pipe-[^"]+".*?</dialog>',text,re.S)[0]
     assert '/geometry.xtl' in dialog and '/function.xtl' in dialog and '#l.s_hade' in dialog, name
-print('ray sources: six recorded source groups, matching public files, immutable GitHub snapshots, correct library pins, current xrefs and both dialogs pass')
+print('ray sources: seven recorded source groups, matching public files, immutable GitHub snapshots, correct library pins, current xrefs and both dialogs pass')

@@ -12,6 +12,7 @@ directly to geometry and tracing source.
 | Native CPU logo | [logo.xtl](../examples/ray/logo.xtl) | [equivalent full-frame program](https://softwarewrighter.github.io/X_eTaL-gpu/ray-tracing/media/logo-still/scene.xtl); exact executed strips are in the linked master archive |
 | Glass transport preview | [glass-transport.xtl](../examples/ray/glass-transport.xtl) | [complete recorded scene/renderer](https://softwarewrighter.github.io/X_eTaL-gpu/ray-tracing/media/glass-rtx/scene.xtl) |
 | Small CPU/GPU validation | [logo.xtl](../examples/ray/logo.xtl) | [identical-source comparison program](https://softwarewrighter.github.io/X_eTaL-gpu/ray-tracing/media/image-pair/scene.xtl) |
+| Cornell benchmark | [cornell.xtl](../examples/ray/cornell.xtl) | [recorded benchmark program](https://softwarewrighter.github.io/X_eTaL-gpu/ray-tracing/media/cornell/scene.xtl), [derived pbrt reference](https://softwarewrighter.github.io/X_eTaL-gpu/ray-tracing/media/cornell/reference.pbrt), [CC0 source scene](https://softwarewrighter.github.io/X_eTaL-gpu/ray-tracing/media/cornell/source/scene-v4.pbrt) |
 
 Current authoring files can evolve. The served recording files are frozen
 with their media and validated against each recording's source hashes.

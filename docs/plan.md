@@ -733,3 +733,28 @@ programs, equivalent CPU strip sources, editable authoring examples and
 current library docs from exact recording-specific dependency revisions.
 No rendering algorithm, media, language pin or library implementation
 changes are required for this navigation work.
+
+
+### Cornell benchmark entry
+
+Step 051 delivers the gallery's test/benchmark scene. Benedikt
+Bitterli's CC0 Cornell Box (the pbrt-v4 distribution, hashes pinned in
+site-assets/ray/cornell/provenance.json) is converted to Scene v2
+declarations in examples/ray/cornell.xtl; the recovered box transforms
+reproduce every source vertex within the source file's own float32
+noise. The comparison reference is pbrt-v4 (Apache-2.0, built under
+work/, never vendored) rendering a derived scene whose only documented
+changes are a depth-1 path integrator, a deterministic one-ray-per-
+pixel-center sampler, a gbuffer film, and the area light restated as a
+point light at its centroid on both sides; RayTrace shades point
+lights only, and the substitution is declared in the manifest and on
+the page. Compared channels are coverage, depth, normals, shadow
+classification and RGB, on interior pixels after a one-pixel ID
+erosion; the f64 GPU run reproduces the evaluator exactly and is the
+published image, with the f32 run's silhouette-tie flips recorded
+beside it. RGB keeps a documented systematic spectral-versus-RGB
+difference; no Cornell color bleeding is claimed without indirect
+diffuse transport, which remains future work, not a defect of this
+entry. scripts/test-cornell.py revalidates the committed entry in the
+gate from the vendored source, reference channels and raw outputs, so
+neither a device nor a pbrt build is needed after the recording.

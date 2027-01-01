@@ -90,6 +90,17 @@ is built here moves there when it does.
 
 ## Status
 
+The gallery's [test/benchmark entry](https://softwarewrighter.github.io/X_eTaL-gpu/ray-tracing/#benchmark)
+is live: Benedikt Bitterli's CC0 Cornell Box converted to Scene
+declarations and rendered by the same X_eTaL program on the CPU
+evaluator and the RTX GPU, compared channel by channel (coverage,
+depth, normals, shadow classification, RGB) against a deterministic
+pbrt-v4 reference under matched direct transport, with the area light
+declared as a point light on both sides. The GPU reproduces the
+evaluator exactly in f64. No Cornell color bleeding is claimed; that
+needs indirect diffuse transport. See
+[the benchmark documentation](docs/cornell-benchmark.md).
+
 [Ray-tracing source guide](docs/ray-sources.md): authoring programs, exact
 recording sources, Python drivers and shared-library cross-references are
 linked beside each demo and in the pipe video dialogs.

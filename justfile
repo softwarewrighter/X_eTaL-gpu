@@ -327,6 +327,22 @@ ray-test-pipes:
 ray-test-sources:
     python3 scripts/test-ray-sources.py
 
+# Render the Cornell benchmark on CPU and GPU and compare against the committed pbrt reference
+ray-cornell *args:
+    python3 scripts/ray-cornell.py {{args}}
+
+# The same renders and comparisons, then stage site-assets/ray/cornell
+ray-cornell-stage *args:
+    python3 scripts/ray-cornell.py --stage {{args}}
+
+# Re-derive the matched-transport pbrt reference scene (add --render with a pbrt build in work/pbrt-v4)
+ray-cornell-reference *args:
+    python3 scripts/cornell-reference.py {{args}}
+
+# Validate the committed Cornell benchmark entry (no device or pbrt needed)
+ray-test-cornell:
+    python3 scripts/test-cornell.py
+
 # The never-deferred checks: no build warning and clippy -D warnings, every Cargo workspace or those under the directories named (docs/toolchain.md)
 warnings *dirs:
     scripts/check-warnings.sh {{dirs}}
