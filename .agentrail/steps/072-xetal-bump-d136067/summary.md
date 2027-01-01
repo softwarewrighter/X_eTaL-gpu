@@ -1,0 +1,1 @@
+VG1 done: XETAL_COMMIT 6ce09a6 to d136067 (the X_eTaL X_eTaL-libraries pins), its own commit; nothing here needed changing and every baseline passed unchanged on a machine with no GPU; the device checks are listed in docs/plan.md for the M1 Max and RTX 5060 Ti. Pushed to main.
