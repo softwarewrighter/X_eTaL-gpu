@@ -343,6 +343,14 @@ ray-cornell-reference *args:
 ray-test-cornell:
     python3 scripts/test-cornell.py
 
+# Benchmark the logo ray tracer: correctness-checked CPU/GPU resolution sweep with medians (docs/rtx5060-ray-bench.md)
+ray-bench-run *args:
+    python3 scripts/ray-bench.py {{args}}
+
+# Verify the committed ray benchmark report against its JSON evidence
+ray-bench-check:
+    python3 scripts/ray-bench.py --check
+
 # The never-deferred checks: no build warning and clippy -D warnings, every Cargo workspace or those under the directories named (docs/toolchain.md)
 warnings *dirs:
     scripts/check-warnings.sh {{dirs}}

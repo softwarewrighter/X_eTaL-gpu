@@ -101,6 +101,12 @@ evaluator exactly in f64. No Cornell color bleeding is claimed; that
 needs indirect diffuse transport. See
 [the benchmark documentation](docs/cornell-benchmark.md).
 
+The CPU versus RTX 5060 Ti timing benchmark of the logo tracer is
+recorded in [docs/rtx5060-ray-bench.md](docs/rtx5060-ray-bench.md)
+(matched source and f64 precision, the GPU is 402x to 3347x faster
+than the single-thread XIR interpreter; the raw evidence is committed
+and the gate re-derives the report from it).
+
 [Ray-tracing source guide](docs/ray-sources.md): authoring programs, exact
 recording sources, Python drivers and shared-library cross-references are
 linked beside each demo and in the pipe video dialogs.

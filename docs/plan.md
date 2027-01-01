@@ -758,3 +758,26 @@ diffuse transport, which remains future work, not a defect of this
 entry. scripts/test-cornell.py revalidates the committed entry in the
 gate from the vendored source, reference channels and raw outputs, so
 neither a device nor a pbrt build is needed after the recording.
+
+### CPU versus GPU benchmark
+
+Step 052 measures the logo ray tracer on a quiet machine and records
+the result as evidence plus a derived report (scripts/ray-bench.py,
+docs/evidence/rtx5060-ray-bench.json, docs/rtx5060-ray-bench.md; the
+gate's `ray-bench --check` re-renders the report from the evidence and
+re-asserts the correctness bounds). Four implementations are timed,
+each capped by its measured rate and checked for pixel agreement
+before any timing: the pinned evaluator on the regions source the GPU
+runs (about 1.3 s a pixel, so 16x8 only), the XIR interpreter on that
+source (one thread, to 160x64), the evaluator on the plain production
+source (about 35 ms a pixel whole-process, to 640x256, labeled a
+different source shape since the regions adapter traces each pixel
+three times), and the GPU in f64 and f32 to 1280x512 with cold and
+warm phases separated. Matched source and precision, the GPU is 402x
+to 3347x faster than the interpreter; against the plain-source
+evaluator process it reaches 6615x at 640x256, biased against the GPU
+by the adapter's triple tracing. f32 resolves a few visibility ties
+differently (at most 0.02 percent of elements, recorded per size);
+everything else agrees with the f64 chain to 2e-15. The warm GPU
+times are bounded by the one-work-item retained region kernels, the
+execution-granularity work that VizForge's ask VG4 now also names.
