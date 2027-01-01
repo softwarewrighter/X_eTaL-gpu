@@ -5,9 +5,10 @@ Every commit, newest first, grouped by day. Times are Pacific
 
 ## 2027-01-01
 
-- 08:40 `chore` Step 052 ray-bench closed (9c2a512); the cursor moves to step 053 ray-region-residency.
+- 08:22 `docs` Correct the two step 052 CHANGES timestamps to the committed times.
+- 08:15 `chore` Step 052 ray-bench closed (9c2a512); the cursor moves to step 053 ray-region-residency.
 
-- 08:20 `feat` The CPU versus RTX 5060 Ti benchmark of the logo ray tracer (step 052): scripts/ray-bench.py times the pinned evaluator on the regions source the GPU runs (1.3 s a pixel, 16x8 only), the single-thread XIR interpreter on it (to 160x64), the evaluator on the plain production source (to 640x256, a different source shape, said so), and the GPU in f64 and f32 to 1280x512, cold and warm phases separated, pixel agreement checked before every timing (f64 to 2e-15 everywhere; f32 flips at most 0.02 percent of elements at visibility ties). Matched source and precision the GPU is 402x to 3347x faster; docs/evidence/rtx5060-ray-bench.json is the evidence, docs/rtx5060-ray-bench.md the derived report, and the gate re-renders one from the other (`just ray-bench-check`). The gallery's logo captions link the report.
+- 08:14 `feat` The CPU versus RTX 5060 Ti benchmark of the logo ray tracer (step 052): scripts/ray-bench.py times the pinned evaluator on the regions source the GPU runs (1.3 s a pixel, 16x8 only), the single-thread XIR interpreter on it (to 160x64), the evaluator on the plain production source (to 640x256, a different source shape, said so), and the GPU in f64 and f32 to 1280x512, cold and warm phases separated, pixel agreement checked before every timing (f64 to 2e-15 everywhere; f32 flips at most 0.02 percent of elements at visibility ties). Matched source and precision the GPU is 402x to 3347x faster; docs/evidence/rtx5060-ray-bench.json is the evidence, docs/rtx5060-ray-bench.md the derived report, and the gate re-renders one from the other (`just ray-bench-check`). The gallery's logo captions link the report.
 
 Categories: `feat` new capability, `fix` a bug or wrong behavior,
 `refactor` structure without behavior change, `test` tests only,
