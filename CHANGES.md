@@ -12,7 +12,8 @@ complete, saga archive).
 
 ## 2027-01-01
 
-- 09:05 `fix` scripts/test-cornell.py no longer asserts the Cornell recording's pins equal the live XETAL_COMMIT and XETAL_LIBRARIES_COMMIT: a recorded entry pins the commits it was made at and stays there when the repository moves on, as every other recording test already treats it; the coupling broke the gate at the first pin bump after the recording.
+- 08:37 `build` X_eTaL pinned at e157004 (main, 2026-12-31), from d136067, nine commits (the cloud X_eTaL agent asked for the move at a step boundary; step 074): data paths are found beside the program (D265), []ENV (D266), XETAL_INCLUDE search roots (D267), a host gives its library path and [lints] in every manifest (VX1, VX2, D268). Nothing here needed changing: `just warnings` is clean in every workspace, and the full gate passes at the new pin on this GPU machine, device checks included; the million-item range program is exact on opencl:0 (sum 499999500000, squares 333332833333500000, first 0, last 999999). Nothing re-blessed. X_eTaL-libraries stays at dc65b9e (step 075 moves it) and X_eTaL-extensions at ee08231.
+- 08:36 `fix` scripts/test-cornell.py no longer asserts the Cornell recording's pins equal the live XETAL_COMMIT and XETAL_LIBRARIES_COMMIT: a recorded entry pins the commits it was made at and stays there when the repository moves on, as every other recording test already treats it; the coupling broke the gate at the first pin bump after the recording.
 - 08:22 `docs` Correct the two step 052 CHANGES timestamps to the committed times.
 - 08:19 `plan` Add steps 074 xetal-bump-e1570044 and 075 glass-within-f32, the cloud X_eTaL agent's boundary asks; insert cannot shift the completed cloud-lane steps, so they are added at the end to be closed out of order, as those were.
 - 08:15 `chore` Step 052 ray-bench closed (9c2a512); the cursor moves to step 053 ray-region-residency.
