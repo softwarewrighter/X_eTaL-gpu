@@ -10,6 +10,10 @@ one, `docs` documentation, `plan` saga planning and reordering,
 `release` milestone release, `chore` agentrail bookkeeping (step
 complete, saga archive).
 
+## 2026-12-31
+
+- 17:05 `build` X_eTaL pinned at d136067 (main, 2026-12-30), from 6ce09a6, 58 commits (X_eTaL-VizForge's ask VG1: the X_eTaL that X_eTaL-libraries pins, so one X_eTaL serves both; the ask named 23c71ea, which X_eTaL-libraries has since left for d136067): `.xtln` in memory, `r_ank` over no cells, `c_at` and `e_nlist` copy each item once, a function holds its own name weakly, completion and trace work. Nothing here needed changing: `components/` builds and passes clippy and its tests against the new crates, and the library baselines, pinned types, the gpu extension's nine baselines, the ray scene, media and CPU checks (20 committed examples, exactly), the 13 demos lowered from source on the IR interpreter, doc examples, lint, pages, sizes and the ML and binary benchmark checks pass unchanged, nothing re-blessed. Made on a machine with no GPU: every device check was skipped and said so (docs/plan.md, Asks from other repositories, lists them for the M1 Max and the RTX 5060 Ti). X_eTaL-libraries stays at dc65b9e and X_eTaL-extensions at ee08231.
+
 ## 2026-12-17
 
 - 20:16 `build` X_eTaL pinned at 6ce09a6 (main, 2026-12-17), from bcdd353, past 454116e8 where a function name underlined on a later letter is error[bad-name]; ours and X_eTaL-libraries' (dc65b9e) were renamed first. components/lower calls `xetal_step::Machine::hooks` with its new third argument; the Cargo.lock files gain unicode-segmentation. Every baseline, the equivalence checks, ml-bench and the benches agree; nothing reblessed. Ask G14 is in the pin. X_eTaL-ML and X_eTaL-extensions keep their pins (no such names found).

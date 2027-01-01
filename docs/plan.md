@@ -217,9 +217,18 @@ and gives each model as a batch X_eTaL program, its weights in
 | GA5 | X_eTaL-ML | Arrays across the bridge in binary (the world model's batch is about 836,000 inputs, a third of a second as text) | ours already, asked of X_eTaL-extensions and X_eTaL | `docs/xetal-asks.md`, G5 and G8; meanwhile the bridge's time is reported apart from the device's |
 | GA6 | X_eTaL-ML | The accelerator IR and the lowering, so no model needs a hand-written twin | ours already, asked of X_eTaL | `docs/xetal-asks.md`, G1 to G3 |
 | GA7 | X_eTaL-ML | In the lowering's subset (filed 2026-10-13): `c_at` and `c_at_2` of arrays, the outer product of any comparison (`'= t_able`, NN's `o_neHot`), and `^` with a scalar, for the denoiser | done (2026-10-16, models-from-source: the denoiser lowers whole) | saga gpu-models: models-from-source (0q): the subset grows to what X_eTaL-ML's programs use, these three first; `c_at` of device arrays is a new IR operation, `'= t_able` the table kernel with a comparison, `^` a map |
+| VG1 | X_eTaL-VizForge | Move `XETAL_COMMIT` to the X_eTaL that X_eTaL-libraries pins, so VizForge has one X_eTaL for the libraries, the extensions and this repository (its `docs/asks/X_eTaL-gpu.md`, 2026-12-31) | done (2026-12-31): d136067, the commit X_eTaL-libraries pins since 2026-12-30 (the ask named 23c71ea, its pin two days earlier); nothing here needed changing, and every baseline passed unchanged on a machine with no GPU; the device checks wait for one (below) | step xetal-bump-d136067 |
 
 The world model is the "complete tiny trained network" that step
 tiny-nn asked for, so tiny-nn is answered by step world-model.
+
+What the pin move to d136067 did not run, for want of a GPU where it
+was made (a cloud container; the gate says what it skipped): the
+device side of `scripts/check-equiv.sh`, `scripts/test-ext.sh`'s
+`*-device` programs, `ml-bench.py --check`'s device columns, the
+OpenCL and Mojo tests of `components/` that skip without a device, and
+the accelerate macro's doc examples. Run `just gate` on the M1 Max and
+on the RTX 5060 Ti before relying on a device result at this pin.
 
 ### Saga 1 -- gpu-foundation  [DONE]
 

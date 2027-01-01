@@ -1,0 +1,1 @@
+X_eTaL-VizForge's ask VG1 (its docs/asks/X_eTaL-gpu.md, 2026-12-31): move XETAL_COMMIT from 6ce09a6 to the X_eTaL that X_eTaL-libraries pins (d136067 since 2026-12-30), in its own commit with the baselines re-run. No GPU where this is done: say what was skipped.
