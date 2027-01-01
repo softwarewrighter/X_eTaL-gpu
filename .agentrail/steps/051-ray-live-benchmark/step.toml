@@ -1,8 +1,9 @@
 number = 51
 slug = "ray-live-benchmark"
-status = "in-progress"
+status = "completed"
 description = "Deliver the benchmark/test entry in the live ray-tracing demo: convert a smal..."
 role = "production"
 context_files = []
 created_at = "2026-11-06T06:33:48"
-commits = []
+completed_at = "2026-12-31T18:28:47"
+commits = ["e3fa8ecec85cb79aa689a63df8a70c9a96791e6a"]
