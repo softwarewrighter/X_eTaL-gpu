@@ -729,8 +729,45 @@ impl Translator {
         Ok(self.top.clone())
     }
 
+    /// A long run of consecutive Ints (`r_ange n`, `o_ffsets n`, one of
+    /// those moved by a count) as the device builds it: the table of sums
+    /// of two constants of about sqrt(n) items each, raveled, and cut to n
+    /// when n is not their product. So a pixel index for a frame is a few
+    /// thousand numbers of program text, not millions. None for any other
+    /// array, which is written out.
+    fn range_constant(&mut self, a: &Array, base: Option<&str>) -> Option<ValueId> {
+        let first = consecutive_from(a)?;
+        let n = a.shape.len();
+        let columns = (n as f64).sqrt().ceil() as usize;
+        let rows = n.div_ceil(columns);
+        let ty = |len: usize| Ty {
+            scalar: Scalar::I64,
+            shape: Shape(vec![len]),
+        };
+        let starts = Const::Int((0..rows).map(|i| first + (i * columns) as i64).collect());
+        let steps = Const::Int((0..columns as i64).collect());
+        let base = base.unwrap_or("c");
+        let a = self.push("range_rows", Some(ty(rows)), Op::Const(starts)).ok()?;
+        let b = self.push("range_columns", Some(ty(columns)), Op::Const(steps)).ok()?;
+        let op = TableOp::Map(MapOp::Add);
+        let table = self.push("range_table", None, Op::Table { op, a, b }).ok()?;
+        if rows * columns == n {
+            return self.push(base, None, Op::Ravel { arg: table }).ok();
+        }
+        let all = self.push("range_all", None, Op::Ravel { arg: table }).ok()?;
+        let take = Op::Take {
+            n: n as i64,
+            axis: 1,
+            arg: all,
+        };
+        self.push(base, None, take).ok()
+    }
+
     /// A static array written into the program as a constant.
     fn constant(&mut self, a: Array, base: Option<&str>) -> ValueId {
+        if let Some(id) = self.range_constant(&a, base) {
+            return id;
+        }
         let c = match &a.data {
             Data::Int(v) => Const::Int(v.clone()),
             Data::Float(v) => Const::Float(v.clone()),
@@ -2321,6 +2358,22 @@ impl Translator {
             Ok((id, false))
         }
     }
+}
+
+/// A vector of consecutive Ints at least this long is built by the
+/// device rather than written into the program (`range_constant`).
+const RANGE_MIN: usize = 4096;
+
+/// The first item of a vector of at least `RANGE_MIN` consecutive
+/// Ints, each one more than the last; None for anything else.
+fn consecutive_from(a: &Array) -> Option<i64> {
+    let Data::Int(items) = &a.data else { return None };
+    if a.shape.rank() != 1 || items.len() < RANGE_MIN {
+        return None;
+    }
+    let first = items[0];
+    let consecutive = items.iter().enumerate().all(|(i, v)| first.checked_add(i as i64) == Some(*v));
+    consecutive.then_some(first)
 }
 
 fn takes_functions(name: &str) -> bool {

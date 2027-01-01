@@ -221,6 +221,8 @@ and gives each model as a batch X_eTaL program, its weights in
 
 The world model is the "complete tiny trained network" that step
 tiny-nn asked for, so tiny-nn is answered by step world-model.
+| VG2 | X_eTaL-VizForge | A range should not be written out as a constant: `i := (r_ange 1000000) - 1` put a million numbers into the IR text; an IR operation for a range, computed on the device | done another way (2026-12-31): no new IR operation. A static vector of 4096 or more consecutive Ints is lowered as the table of sums of two constants of about sqrt(n) items, raveled and cut to n: existing operations (`table add`, `ravel`, `take`), so every emitter and the runtime run it as they are. The million-item program is 11 KB of XIR (was 7 MB); a 1080p pixel index holds two constants of 1440 items. Costs one n-item buffer more than an iota kernel would when n is not a product (the table, then the take). A dedicated `iota` operation, which would save that buffer and the two uploads, is not planned until a measurement on a GPU shows the need | step vizforge-asks-vg2-vg3: `components/lower` (`range_constant`), `components/lower/tests/range.rs` |
+| VG3 | X_eTaL-VizForge | `components/lower/README.md` says `^` is refused; it lowers to `map pow` | done (2026-12-31): the lists of what lowers and what is refused match the translator (`^`, `d_iv`, `m_od`, `s_qrt`, `s_in`, `c_os`, `c_at` of device arrays and `'= t_able` lower; `g_rade`, `s_ort`, `u_nique`, `r_eplicate`, `i_ndexOf`, `m_ap`, `t_anh` are refused), and a test lowers one example of each so they stay so | step vizforge-asks-vg2-vg3: `components/lower/tests/subset.rs` |
 
 What the pin move to d136067 did not run, for want of a GPU where it
 was made (a cloud container; the gate says what it skipped): the
@@ -229,6 +231,16 @@ device side of `scripts/check-equiv.sh`, `scripts/test-ext.sh`'s
 OpenCL and Mojo tests of `components/` that skip without a device, and
 the accelerate macro's doc examples. Run `just gate` on the M1 Max and
 on the RTX 5060 Ti before relying on a device result at this pin.
+
+VG2 was checked on the IR interpreter and, by hand, on PoCL (a CPU
+OpenCL 3.0 driver with fp64, installed for the purpose; not a device
+this repository supports, and its glass test crashes in PoCL). On a
+GPU, run `components/lower/tests/range.rs`'s programs through
+`xetal-gpu run --device opencl:0`: a million and 2,073,601 items, with
+`--int i64` and on Apple with the default f32, and compare with
+`bin/xetal run`; then time a 1080p pixel index against the same index
+bound as an input, which is what decides whether an `iota` operation
+is worth adding.
 
 ### Saga 1 -- gpu-foundation  [DONE]
 

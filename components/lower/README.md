@@ -62,16 +62,29 @@ A primitive applied to arguments:
   strand, `r_ange`, `o_ffsets`, `f_loat` of a static, `n_umbers`), so
   a program's weights and batch become constants written in once,
   under the name the program gave them;
+- builds a long range on the device: a static vector of 4096 or more
+  consecutive Ints (`r_ange n`, `o_ffsets n`) that must become a value
+  of the program is not written out. It is the table of sums of two
+  constants of about sqrt(n) items each, raveled (and cut to n when n
+  is not their product), so `i := (r_ange 1000000) - 1` is 11 KB of
+  XIR text rather than 7 MB, and a 1080p frame's pixel index two
+  constants of 1440 items. A range used only for its shape or as a
+  count, and any shorter one, stays static (`tests/range.rs`);
 - emits an XIR operation otherwise, its static arguments written in
   as constants: arithmetic and comparisons with scalar extension (a
   literal adapts to the type it meets, so `x m_ax 0` on Floats is
   `max` with `0.0`; `/` gives a Float, so Ints are made Floats
-  first), typed Bool `n_ot`, `&`, `|`, `e_xp`, `l_og`, `n_eg`, `a_bs`, `f_loat`, `f_loor`, `r_/`
+  first; `^` is `pow` on Floats, Ints made Floats first, so `(x) ^ 0.5`
+  and `x ^ y` both lower; `d_iv` and `m_od` are for Ints), typed Bool
+  `n_ot`, `&`, `|`, `e_xp`, `l_og`, `s_qrt`, `s_in`, `c_os`, `n_eg`,
+  `a_bs`, `f_loat`, `f_loor`, `r_/`
   with and without an axis (all axes is the whole), Bool all/any reductions
   with empty identities, whole-array `m_atch`, `'+ '* i_nner`,
-  `t_able` with `l_eft`, `r_ight` or an arithmetic function, `t_ake`
+  `t_able` with `l_eft`, `r_ight`, an arithmetic function or a
+  comparison (`'= t_able`), `t_ake`
   and `d_rop` along any axis, `r_avel`, `r_eshape`, `o_-`, `o_\`
-  and `o_\_jk`, `t_ranspose`, `s_elect` along any axis.
+  and `o_\_jk`, `t_ranspose`, `s_elect` along any axis, `c_at` and
+  `c_at_k` of device arrays.
 
 Shape comparisons/boolean metadata fold so shape guards decide during
 lowering; a failing static panic retains its message. m_atch compares
@@ -86,8 +99,12 @@ A library function is a closure inlined at each call; `let` and
 a static count unrolls. What is outside the subset is refused with a
 reason naming the X_eTaL construct: a general dynamic branch, a
 variable that changes, `w_here` (a shape the data decides), `s_\`,
-`^`, `c_at` of device arrays (X_eTaL-ML's ask GA7 asks for the last
-three), `i_nner` with other functions than `+` and `*`.
+`g_rade`, `s_ort`, `u_nique`, `r_eplicate`, `i_ndexOf`, `m_ap`,
+`t_anh`, `m_od` of Floats, a reshape whose shape the device computes,
+a tuple as a function's result, `i_nner` with other functions than `+`
+and `*`. `components/lower/tests/subset.rs` lowers one example of each
+construct named in this section and the one before, so the two lists
+are the translator's: change them together.
 
 ## What the device cannot take, the evaluator computes
 
@@ -187,7 +204,8 @@ the twin shared, or spells top-k as its composition.
 
 ## Not yet
 
-`s_\`; `w_here`; `g_rade`; tuples as several inputs and outputs;
+`s_\`; `w_here`; `g_rade`, `s_ort`, `u_nique`, `r_eplicate` and
+`i_ndexOf`; `t_anh`; tuples as several inputs and outputs;
 `m_ap` over rows; `e_ach` over a vector the device computes (a loop
 over calls, as the tiny GPT's batch has it, stays on the evaluator).
 A statement inside a function that is outside the subset still fails
