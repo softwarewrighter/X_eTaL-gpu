@@ -1,0 +1,44 @@
+#!/usr/bin/env xetal
+## Cornell Box benchmark channels: nearest-hit IDs, depth, oriented unit
+## normals, and direct point-light RGB with hard shadows, from the Scene
+## declarations converted from Benedikt Bitterli's CC0 Cornell Box
+## (the pbrt-v4 distribution; provenance, derivation and the supported
+## feature manifest are in docs/cornell-benchmark.md). The two boxes are
+## declared axis-aligned and turned about y by the angles recovered from
+## the source vertices; every converted vertex matches the source within
+## 3.6e-7, the float32 noise floor of the source file itself.
+"sc:" u_se< "Scene"
+"rt:" u_se< "RayTrace"
+"cornell" sc:s_cene2< "floor ground origin -1 0 -1 u 0 0 2 v 2 0 0 material white\nfloor ceiling origin -1 2 -1 u 2 0 0 v 0 0 2 material white\nfloor back origin -1 0 -1 u 2 0 0 v 0 2 0 material white\nfloor left origin -1 0 -1 u 0 2 0 v 0 0 2 material red\nfloor right origin 1 0 -1 u 0 0 2 v 0 2 0 material green\nfloor lamp origin -0.24 1.98 -0.22 u 0.47 0 0 v 0 0 0.38 material dark\ngroup shortspin objects short pivot 0.328630975 0.29999998509885 0.3745919075\ngroup tallspin objects tall pivot -0.3354391 0.6 -0.291414925\nbox short size 0.6043941795826767 0.6000000298022999 0.5948108247064776 material white position 0.328630975 0.29999998509885 0.3745919075\nbox tall size 0.6072897653616435 1.2 0.5977381019800896 material white position -0.3354391 0.6 -0.291414925\nmaterial white color 0.725 0.71 0.68 reflection 0\nmaterial red color 0.63 0.065 0.05 reflection 0\nmaterial green color 0.14 0.45 0.091 reflection 0\nmaterial dark color 0 0 0 reflection 0\nlight lamp2 position -0.005 1.96 -0.03 color 3.0362 2.1432 0.7144\ncamera eye 0 1 6.8 target 0 1 0 up 0 1 0 fov 0.3403392041388943"
+## The recovered y rotations: the short box turns -0.29042220833118626,
+## the tall box +0.33489337816708586 (the source boxes' edge angles).
+shortangle := 0.0 - 0.29042220833118626
+tallangle := 0.33489337816708586
+transforms := (((cornellpivots sc:r_otateGroup 2)_ shortangle)_ cornelltransforms)
+spun := (((cornellpivots sc:r_otateGroup 3)_ tallangle)_ transforms)
+triangles := ((cornelltriangles sc:a_pplyGroups cornellgroupids)_ spun)
+width := 256
+height := 256
+count := width * height
+clip := 0.0001 100.0 1e-10 0.0001
+## Matched transport: no ambient and no background; pbrt has neither.
+environment := 2 3 r_eshape 0.0 0.0 0.0  0.0 0.0 0.0
+origins := cornellcamera rt:o_rigins count
+directions := ((cornellcamera rt:r_ays width c_at height)_ r_ange count)
+ids := (((clip rt:n_earest triangles)_ origins)_ directions)
+hits := ((((clip rt:h_its triangles)_ ids)_ origins)_ directions)
+normals := ((triangles rt:n_ormals ids)_ directions)
+linear := (((((((clip rt:s_hade triangles)_ cornellmaterialids)_ cornellmaterials)_ cornelllights)_ environment)_ origins)_ directions)
+display := 1.0 rt:s_rgb linear
+"objectids:"
+cornelltriangleobjectids
+"ids:"
+ids
+"hits:"
+r_avel hits
+"normals:"
+r_avel normals
+"linear:"
+r_avel linear
+"display:"
+r_avel display

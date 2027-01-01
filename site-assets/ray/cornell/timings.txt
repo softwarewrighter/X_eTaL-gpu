@@ -1,0 +1,7 @@
+gpu-f32:
+repeat 1 time: setup 181119.089 ms, upload 9.390 ms, kernels 115.066 ms (device), launches 729.647 ms (host), download 3.121 ms, total 181977.533 ms
+repeat 2 time: setup 0.000 ms, upload 0.000 ms, kernels 99.833 ms (device), launches 425.501 ms (host), download 2.569 ms, total 442.102 ms
+
+gpu-f64:
+repeat 1 time: setup 301457.861 ms, upload 9.615 ms, kernels 125.493 ms (device), launches 637.275 ms (host), download 2.945 ms, total 302274.339 ms
+repeat 2 time: setup 0.000 ms, upload 0.000 ms, kernels 155.647 ms (device), launches 1127.611 ms (host), download 2.696 ms, total 1144.729 ms

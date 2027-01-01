@@ -1,0 +1,15 @@
+{
+  "scene": "Cornell Box by Benedikt Bitterli",
+  "source_url": "https://benedikt-bitterli.me/resources/",
+  "download": "https://benedikt-bitterli.me/resources/pbrt-v4/cornell-box.zip",
+  "downloaded": "2026-12-31",
+  "zip_sha256": "3ac9dcd287f7079b23dbc9eaefe19e64c942c0ec3740b328e09d44c2163b835d",
+  "license": "CC0 1.0 (public domain); see source/LICENSE.txt in this directory",
+  "pbrt_v4_conversion_credit": "Matt Pharr converted the pbrt scenes to pbrt-v4",
+  "scene_sha256": "b2fc6654c966468119187d169a76ecec82e169a1058f3344e27e5103189d4e43",
+  "files": [
+    "source/scene-v4.pbrt",
+    "source/LICENSE.txt"
+  ],
+  "note": "TungstenRender.png/.exr from the zip are not vendored; the comparison reference is rendered from the derived reference.pbrt by scripts/cornell-reference.py"
+}
