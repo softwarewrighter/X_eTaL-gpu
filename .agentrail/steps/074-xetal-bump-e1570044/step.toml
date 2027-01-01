@@ -1,8 +1,12 @@
 number = 74
 slug = "xetal-bump-e1570044"
-status = "pending"
+status = "completed"
 description = "Move the X_eTaL pin from d136067 to e1570044 (main, 2026-12-31; nine commits:..."
 role = "production"
 context_files = []
 created_at = "2027-01-01T08:18:58"
-commits = []
+completed_at = "2027-01-01T08:37:16"
+commits = [
+    "e44108575ee9f689876e939270f73d7ef0c5f6f8",
+    "8a37b80a135ec8b90bf4feca2fe66585fd3c50ee",
+]
