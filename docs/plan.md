@@ -781,3 +781,20 @@ differently (at most 0.02 percent of elements, recorded per size);
 everything else agrees with the f64 chain to 2e-15. The warm GPU
 times are bounded by the one-work-item retained region kernels, the
 execution-granularity work that VizForge's ask VG4 now also names.
+
+### Pins at the 052 boundary, and Glass Within in f32
+
+Step 074 moves X_eTaL to e1570044 (data paths beside the program,
+[]ENV, XETAL_INCLUDE, host library path and [lints] manifests); nothing
+here needed changing and the gate is green on the GPU machine, device
+checks included. Step 075 does NOT move the libraries pin: 44702df
+carries the candidate-compaction nearest sweep whose adoption this repo
+already declined at the a2d4de1 trial, and the refusal reproduces (with
+r_eplicate also refused under regions; the RL10 re-check in
+xetal-libraries-ask.md). The VL1 check runs against a snapshot worktree
+at 44702df instead: the glass studio scene through the Glass Within
+forms at tolerance 1e-6 runs in f32 on the RTX 5060 Ti, where the plain
+exports' 1e-10 guard refuses f32 by design, and all 9216 display values
+agree with the f64 evaluator within 7.9e-8
+(docs/evidence/glass-within-f32.json). The libraries pin moves when a
+commit keeps a portable static-shape query path.

@@ -641,6 +641,43 @@ GPU loop lowering, validation error propagation, tile scheduling, resident
 frame buffers and asynchronous export belong in this GPU repo. See
 ray-performance.md for the execution contract and acceptance checks.
 
+## RL10 re-check at 44702df (2027-01-01)
+
+Re-checked for the VL1 Within adoption (X_eTaL-gpu step 075). At
+44702df (main, after VL1/VL2) the candidate-compaction nearest sweep is
+still the only query path, and the a2d4de1 refusal reproduces exactly:
+lowering the renderer closure of components/cli/tests/ray_inputs.rs
+with symbolic triangle, origin, direction and material arrays is
+refused with "a device guard requires a static-message panic branch
+(general dynamic branches are outside the subset)" at the sweep's
+early-exit branch (a tuple under a data-dependent condition). Newly
+established here: the regions path does not rescue it, refusing next on
+the sweep's data-dependent `r_eplicate` ("`r_eplicate` is outside the
+subset the device runs"), so the sweep is outside the device subset for
+symbolic inputs in both lowering modes. Whole-program runs with
+constant scene data still fold the sweep away and lower.
+
+The pin therefore stays at dc65b9e2, and the Glass/Scene/RayTrace
+Within forms (VL1) were exercised against a snapshot worktree at
+44702df instead (scripts/xetal-libraries.sh --snapshot), the mechanism
+recorded gallery entries already use. Adoption of main waits for a
+libraries commit that keeps a portable static-shape query path beside
+the CPU candidate culling, as this section requested on the a2d4de1
+trial.
+
+VL1 result at that snapshot (docs/evidence/glass-within-f32.json): the
+glass studio scene through gl:p_reflightWithin, gl:m_ediumsWithin and
+gl:r_enderWithin at tolerance 1e-6 runs in f32 on opencl:0, where the
+plain exports' 1e-10 unit-interface guard refuses f32 by design. All
+9216 display values agree with the f64 evaluator within 7.9e-8 (f64:
+1.5e-16), none beyond 1e-6. One program restructuring was needed and is
+explained in the evidence: the lowering host-folds non-subset constant
+work (g_rade, u_nique) per top-level binding through the evaluator, and
+that fold takes arrays, not tuples, so the program destructures the
+preflight's three computed arrays and reassembles the scene from the
+original named tuples; the form is bit-identical on the evaluator.
+Tuple-valued host folds are local lowering work, not a library ask.
+
 ## Structured GPU checkpoint
 
 The GPU repository now executes the existing 8bd438d RayTrace nearest
