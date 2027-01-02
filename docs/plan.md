@@ -798,3 +798,30 @@ exports' 1e-10 guard refuses f32 by design, and all 9216 display values
 agree with the f64 evaluator within 7.9e-8
 (docs/evidence/glass-within-f32.json). The libraries pin moves when a
 commit keeps a portable static-shape query path.
+
+### Region residency and mapped cells
+
+Step 053 removes the adapter's channel triple-tracing and makes frames
+resident. `m_ix 'f m_ap v` lowers to one Each region whose lanes write
+fixed-shape cells, the evaluator's own m_ap/m_ix semantics on the
+subset (the box vector never exists on the device; the empty-vector
+non-scalar-cell case is refused, since the evaluator's flat empty
+vector has no cell shape). The logo and glass adapters trace each
+pixel once, with the old adapter's exact correctness bounds, and the
+plan is structurally unchanged. A region's failing lanes fold their
+lane index into one atomic_min cell, so a boundary reads one value
+instead of a flag per lane, preserving the first mapped lane's first
+executed failure. `run --ring N` keeps outputs in device-resident
+slots and exports each repeat behind the next one's kernels (measured
+waits are microseconds), and the driver's --tile-pixels renders
+bounded full-camera tiles by advancing a `tilestart` input over global
+pixel ids, required to equal the whole-frame render exactly, and they
+do. Warm device kernels at 1280x512 fall 3348.8 to 1145.6 ms in f64
+and 100.1 to 50.2 ms in f32 against the recorded step 052 medians;
+the matched-source interpreter comparison at 160x64 is 1127x
+(docs/evidence/rtx5060-ray-regions.json, docs/ray-performance.md).
+In f32 the host launch wall now dominates, the granularity work VG4
+names, deliberately not this step. Mojo still refuses regions; no pin
+moved. A pre-existing XIR text round-trip bug surfaced (predicated
+inner operations did not tokenize `=`, so a predicated `lookup axis=2`
+would not re-parse) and is fixed with a test.

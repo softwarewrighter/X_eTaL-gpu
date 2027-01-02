@@ -15,9 +15,12 @@ runs in production, with every pairing labeled:
   from the first repeat, then resident warm repeats with device kernel
   events, host launch wall, readback and total wall.
 
-The regions adapter traces each pixel three times, so comparisons of the
-plain-source evaluator against the GPU are biased against the GPU and
-say so. Pixel correctness is checked before any timing at every point:
+The recorded evidence was measured with the first regions adapter, which
+traced each pixel three times, so its comparisons of the plain-source
+evaluator against the GPU are biased against the GPU and say so; the
+mapped-cell adapter (step 053) traces once, and a fresh --run measures
+that program instead (caches are keyed by the source's hash).
+Pixel correctness is checked before any timing at every point:
 the evaluator is the specification where it runs; above its cap the
 interpreter carries the reference; above that the plain evaluator's
 display channel checks the GPU display, and f32 is always checked

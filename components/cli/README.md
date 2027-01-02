@@ -13,7 +13,8 @@ xetal-gpu devices                        OpenCL devices (opencl:N) and the defau
 xetal-gpu run FILE.xir [--device cpu|opencl:N|mojo] [SCHEDULE]   run; each output printed as xetal prints it
     [--bind NAME=1,2,3 | --bind NAME=@FILE]...     an input's items (a file: whitespace-separated)
     [--repeat N] [--refresh NAME]...          reuse a session; optionally reupload named inputs each repeat
-    [--time]                                 on a device: where the time went (setup, upload, kernels as the device timed them, launches, download), to standard error
+    [--ring N]                               keep outputs in N device-resident slots; each repeat's export overlaps the next repeat's kernels
+    [--time]                                 on a device: where the time went (setup, upload, kernels as the device timed them, launches, download), to standard error; with it, the five kernels costliest in private memory, once
 xetal-gpu print FILE.xir                 the program in its canonical text form
 xetal-gpu kernel FILE.xir [SCHEDULE]     the OpenCL C 1.2 source it would run
 xetal-gpu explain FILE.xir [SCHEDULE]    the plan: buffers, kernels, launches, in words
@@ -110,3 +111,12 @@ Mojo refuses these batch options explicitly. Duplicate/non-Int/non-scalar
 inputs and Int overflow fail. Timings include saved-output serialization;
 only the first repeat includes GPU setup. ASCII output is currently a
 host-side throughput cost, not GPU-to-GPU traffic.
+
+`--ring N` adds a bounded ring of N device-resident output slots. Each
+repeat snapshots its outputs buffer-to-buffer on the compute queue and
+reads them toward the host on the ring's own queue while the next repeat
+computes; the export of repeat N completes after repeat N+1's kernels
+were enqueued, so `--time` reports each export's wait, near zero when the
+overlap covered it. A slot not yet exported is refused, never overwritten,
+and a sequence's last repeat is exported at its end. Outputs through the
+ring are the same arrays the blocking path reads.

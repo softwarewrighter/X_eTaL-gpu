@@ -1,6 +1,6 @@
 number = 53
 slug = "ray-region-residency"
-status = "pending"
+status = "in-progress"
 description = "Continue the working structured OpenCL ray-region path. Remove scalar RGB cha..."
 role = "production"
 context_files = []

@@ -223,12 +223,17 @@ Empty axes return the evaluator prototype rather than an invalid take.
 ## Opt-in structured lowering
 
 The lower_source_regions and lower_function_regions APIs enable retained
-fixed-shape p_ower bodies and scalar e_ach over device vectors. The CLI
-selects this with --regions. Ordinary lowering remains compatible with the
-existing OpenCL/Mojo baselines. A symbolic state traces the body once;
-external values become captures, with total invariant calculations hoisted
-while guards and potentially failing operations retain their order.
-The first GPU-specific channel adapter is examples/ray/region-shade.xtl;
+fixed-shape p_ower bodies, scalar e_ach over device vectors, and mapped
+cells: `m_ix 'f m_ap v` traces the map once as a region whose lanes each
+write their item's fixed-shape cell, stacked on a new leading axis, so the
+boxed intermediate never exists on the device and only m_ix may consume
+m_ap's result. The CLI selects this with --regions. Ordinary lowering
+remains compatible with the existing OpenCL/Mojo baselines. A symbolic
+state traces the body once; external values become captures, with total
+invariant calculations hoisted while guards and potentially failing
+operations retain their order.
+The GPU-specific per-pixel adapter is examples/ray/region-shade.xtl (its
+first version returned scalar channels and traced each pixel three times);
 all ray math remains in the shared general libraries. See
 docs/ray-performance.md for the tested scope and remaining optimizations.
 

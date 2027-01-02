@@ -78,11 +78,14 @@ than assuming either wins. Retain an explicit CPU reference and compare
 raw pixels, tile order, edge tiles, sample identity, frame-ring wrap and
 error recovery before timing.
 
-Current status: transient allocation reuse and resident prepared sessions
-exist. Prepared execution still reads outputs each call and guards still
-block the host; fused tracing loops, resident frame-result handling and
-asynchronous export are subsequent work. RL10's bounded library queries
-are complementary; they do not replace the backend granularity fix.
+Current status: transient allocation reuse, resident prepared sessions,
+fused tracing regions, mapped-cell results, device-reduced region error
+flags, and a resident frame ring with overlapped export exist (the last
+four: step 053, below). Top-level guards still block the host between
+launch groups, and the retained region kernels still run one work-item
+per whole query, the execution-granularity work VizForge's VG4 names.
+RL10's bounded library queries are complementary; they do not replace
+the backend granularity fix.
 
 ## Current measured constraints
 
@@ -291,10 +294,12 @@ Scalar e_ach maps independent items to work-items; nested loops and small
 vectors/reductions stay inside that work-item. Immutable captures remain
 shared device arrays. Total expressions independent of local state may
 be hoisted; guards and potentially failing indexing/division stay ordered.
-Each lane stops on its first failed check. One region-boundary read of
-lane error codes selects the first failing lane, preserving mapped order.
-This first version downloads the lane flags; compact device reduction is
-still pending. Existing top-level guards retain their earlier behavior.
+Each lane stops on its first failed check. Since step 053 the failing
+lanes fold their lane index into one shared minimum on the device
+(atomic_min), so a region boundary reads a single value, and the one
+failing lane's code only on a failure, instead of a flag per lane; the
+first mapped lane's first executed failure is still the one reported.
+Existing top-level guards retain their earlier behavior.
 
 The actual shared nearest-hit function was tested with 2, 44 and 322
 triangles: 10 launches in every case, with generated source sizes of
@@ -340,18 +345,14 @@ The gallery preserves the observed frame, logs and small comparison.
 The backend flag is --regions; ordinary lowering and Mojo are unchanged.
 Mojo explicitly refuses a structured region until its emitter supports
 one. Local matmul/top-k are currently refused; this is a bounded prototype,
-not complete nested-array support. The GPU adapter returns scalar RGB
-components because current e_ach results must be scalar. It traces each
-pixel three times; removing that duplication requires a validated mapped
-cell/multiple-result design. Standalone repeat owns one work-item's whole
-state; the outer each supplies ray parallelism. Do not interpret standalone
-repeat over a full-frame state as a parallel ray schedule.
+not complete nested-array support. Standalone repeat owns one work-item's
+whole state; the outer each supplies ray parallelism. Do not interpret
+standalone repeat over a full-frame state as a parallel ray schedule.
 
-Queued optimizations are channel duplication, compact error reduction,
-bounded tiles, resident output/frame-ring/export APIs and matched
-useful-size timings. Glass and Cornell still integration comes first now
-that the GPU path is fast enough for stills. The longer animation remains
-pending.
+The first GPU adapter returned scalar RGB components because e_ach
+results had to be scalar, tracing each pixel three times; step 053's
+mapped cells removed that duplication (next section). Glass and Cornell
+still integration preceded this, as planned.
 No new language syntax or renderer-native implementation was introduced.
 
 The current image driver additionally returns raw linear RGB and display
@@ -364,6 +365,88 @@ execution/output only and are not a full-resolution speedup benchmark.
 Exporting raw linear data adds an output readback; the earlier published
 1280 by 512 timings remain tied to their archived display-only program.
 
+
+## Region residency and mapped cells (step 053)
+
+Evidence: docs/evidence/rtx5060-ray-regions.json (RTX 5060 Ti, X_eTaL
+e1570044, libraries dc65b9e2). Warm numbers are medians over repeats
+2 to 5 of five; cold is the first repeat. The step 052 numbers quoted
+for comparison are the recorded triple-trace medians from
+docs/evidence/rtx5060-ray-bench.json, same machine and device.
+
+Mapped cells. `m_ix 'f m_ap v` lowers to one Each region whose lanes
+each write a fixed-shape cell, exactly the evaluator's m_ap/m_ix
+semantics on the subset (static cell shapes mean m_ix's ragged padding
+can never trigger; m_ix over m_ap of an empty vector is refused for
+non-scalar cells because the evaluator's flat empty vector has no cell
+shape). The box vector never exists on the device. The logo and glass
+adapters now trace each pixel once instead of returning scalar RGB
+channels three times. Correctness: the 16 by 8 logo pair against the
+pinned evaluator on the exact generated source gives the same bounds as
+the old adapter (3.4461e-7 linear, 1.8325e-7 display, identical
+quantized pixels); the 2 by 2 glass pair in f64 gives linear error
+exactly 0.0; the XIR interpreter at 160 by 64 in f64 agrees with the
+device's f64 run within 1.72e-15 relative. The plan is essentially
+unchanged (1271 kernels, 1515 launches, 112 guards at 1280 by 512 f32,
+against 1272/1517/112 for the old adapter; physical device bytes
+136.6 MB against 107.7 MB).
+
+Measured effect of tracing once (warm device kernel medians):
+
+| Size, precision | Step 052 recorded | Step 053 | Ratio |
+| --- | --- | --- | --- |
+| 1280 by 512, f64 | 3348.8 ms | 1145.6 ms | 2.92x |
+| 1280 by 512, f32 | 100.1 ms | 50.2 ms | 2.00x |
+| 640 by 256, f32 | 47.1 ms | 17.8 ms | 2.65x |
+| 160 by 64, f64 | 77.4 ms | 48.6 ms | 1.59x |
+| 160 by 64, f32 | 8.0 ms | 7.1 ms | 1.12x |
+
+Warm totals at 1280 by 512: f64 1450.8 ms (was 3901.9), f32 383.7 ms
+(was 449.6). The ratio approaches 3x where tracing dominates and falls
+toward 1x at small sizes where the fixed geometry/camera launches
+dominate. The matched-source, matched-precision single-thread XIR
+interpreter at 160 by 64 took 379.77 s on the new source (was 1126.4 s,
+the same 2.97x), making the same-machine matched comparison 379765 ms
+against the GPU f64 warm total of 336.8 ms, about 1127x. In f32 the
+host now dominates: 50 ms of kernels under 300 to 400 ms of launch
+wall, the one-work-item retained kernels and per-launch overhead that
+VizForge's VG4 names; that granularity work is not part of this step.
+
+Private memory is now measured: with --time the CLI prints the five
+kernels costliest in CL_KERNEL_PRIVATE_MEM_SIZE once per session. The
+traced region kernel reports 32 bytes a work-item in f32 and 40 in f64
+at 1280 by 512, and every other kernel 0: ray state lives in registers,
+with no meaningful spill to private memory.
+
+Device-reduced first failure. A region's failing lanes fold their lane
+index into one shared cell with atomic_min; the boundary reads that one
+value, and the failing lane's code only on a failure, instead of
+downloading a flag per lane. The first mapped lane's first executed
+failure is still the one reported, a failed run poisons the session
+only until the next run resets the cell, and the device tests cover
+ordering and recovery after rebinding.
+
+Frame ring. `run --ring N` keeps outputs in N device-resident slots:
+each repeat snapshots its outputs buffer to buffer on the compute queue
+and reads them back on the ring's own queue while the next repeat
+computes. A slot not yet exported is refused, never overwritten.
+Measured export waits are microseconds (at 1280 by 512, ten exports
+waited at most 0.009 ms in sum 0.027 ms), so export is fully hidden
+behind the next repeat's work.
+
+Bounded full-camera tiles. The driver's --tile-pixels T renders the
+same scene as repeated runs of one program with a `tilestart` input
+advanced by T, where `pixelids := tilestart + f_loor f_loat r_ange T`
+selects full-camera ray origins and directions by global pixel id (at
+one sample per pixel the pixel id is the global sample id). Tiles are
+seam-free by construction, and the driver requires the assembled tiles
+to equal the whole-frame render exactly: at 1280 by 512 in ten 65,536
+pixel tiles with a two-slot ring they did, as did 16 by 8 in four
+32 pixel tiles. Tiling bounds the largest live frame at a cost: each
+tile re-runs the camera preparation, so ten tiles cost about 10 ms of
+kernels each against about 50 ms for the whole frame in one run.
+Repeated frames through the ring reproduce the blocking path's images
+exactly (the ring tests assert equality across rebinding and wrap).
 
 ## Glass transport checkpoint
 

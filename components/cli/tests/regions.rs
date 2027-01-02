@@ -194,18 +194,18 @@ fn shared_shading_region_matches_batch_cpu_math() {
     std::env::set_var("XETAL_PATH", std::env::join_paths(paths).unwrap());
     let adapter = std::fs::read_to_string(root.join("examples/ray/region-shade.xtl")).unwrap();
     let uses = adapter;
-    let src = r#"{ triangles origins directions indices ->
+    let src = r#"{ triangles origins directions pixels ->
         clip := 1e-6 100.0 1e-10 1e-5;
         materials := 2 4 r_eshape 0.8 0.3 0.1 0.0 0.1 0.3 0.8 0.0;
         lights := 1 6 r_eshape 0.0 1.0 3.0 30.0 30.0 30.0;
         env := 2 3 r_eshape 0.05 0.05 0.05 0.01 0.02 0.04;
-        ((((((((clip u:s_hadeChannels triangles)_ 1 2)_ materials)_ lights)_ env)_ origins)_ directions)_ indices)
+        r_avel ((((((((clip u:s_hadePixels triangles)_ 1 2)_ materials)_ lights)_ env)_ origins)_ directions)_ pixels)
     }"#;
     let params = [
         ("triangles", Scalar::F64, vec![2, 3, 3]),
         ("origins", Scalar::F64, vec![4, 3]),
         ("directions", Scalar::F64, vec![4, 3]),
-        ("indices", Scalar::I64, vec![12]),
+        ("pixels", Scalar::I64, vec![4]),
     ]
     .map(|(n, s, shape)| {
         (
@@ -227,10 +227,10 @@ fn shared_shading_region_matches_batch_cpu_math() {
             Array::floats(Shape(vec![4, 3]), vec![-0.5, -0.25, 3., 0.5, 0.25, 3., 2., 0., 3., 0., 0., 3.]),
         ),
         ("directions".into(), Array::floats(Shape(vec![4, 3]), [0., 0., -1.].repeat(4))),
-        ("indices".into(), Array::ints(Shape(vec![12]), (1..=12).collect())),
+        ("pixels".into(), Array::ints(Shape(vec![4]), (1..=4).collect())),
     ]);
     let reference = interp::run(&c, &inputs).unwrap();
-    let batch = r#"{ triangles origins directions indices ->
+    let batch = r#"{ triangles origins directions pixels ->
         clip := 1e-6 100.0 1e-10 1e-5;
         materials := 2 4 r_eshape 0.8 0.3 0.1 0.0 0.1 0.3 0.8 0.0;
         lights := 1 6 r_eshape 0.0 1.0 3.0 30.0 30.0 30.0;

@@ -141,6 +141,18 @@ Runtime guards read a device-computed scalar Bool with a blocking read
 between launch groups. Failure returns the original static message before
 subsequent kernels are queued. Checks run again on repeated calls and
 after rebinding; their synchronization cost is included in launch time.
+A structured region's boundary reads one first-failing-lane cell that the
+kernel reduces with atomic_min (i32::MAX while every lane passes), and
+the failing lane's code only on a failure, instead of a flag per lane;
+the first mapped lane's first executed failure is still the one reported,
+and the next run after a failure restores the cell.
+
+`Prepared::ring(N)` allocates a bounded ring of N device-resident output
+slots with its own transfer queue; `run_ring` snapshots outputs
+buffer-to-buffer after the launches and starts non-blocking reads that
+overlap whatever the session runs next, and `FrameRing::take` waits only
+for its slot's reads and returns the same arrays `run_timed` would. An
+unexported slot is refused, never overwritten.
 
 ## Transient storage
 

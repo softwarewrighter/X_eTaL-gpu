@@ -825,36 +825,60 @@ impl Prepared {
                     (DevBuf::I32(s), DevBuf::I32(d)) => {
                         let mut v = vec![0i32; len.max(1)];
                         if len > 0 {
-                            let copied = self.queue.enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<i32>(), &[]).map_err(cl)?;
-                            slot.events
-                                .push(ring.queue.enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()]).map_err(cl)?);
+                            let copied = self
+                                .queue
+                                .enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<i32>(), &[])
+                                .map_err(cl)?;
+                            slot.events.push(
+                                ring.queue
+                                    .enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()])
+                                    .map_err(cl)?,
+                            );
                         }
                         slot.staging.push(Staging::I32(v));
                     }
                     (DevBuf::I64(s), DevBuf::I64(d)) => {
                         let mut v = vec![0i64; len.max(1)];
                         if len > 0 {
-                            let copied = self.queue.enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<i64>(), &[]).map_err(cl)?;
-                            slot.events
-                                .push(ring.queue.enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()]).map_err(cl)?);
+                            let copied = self
+                                .queue
+                                .enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<i64>(), &[])
+                                .map_err(cl)?;
+                            slot.events.push(
+                                ring.queue
+                                    .enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()])
+                                    .map_err(cl)?,
+                            );
                         }
                         slot.staging.push(Staging::I64(v));
                     }
                     (DevBuf::F32(s), DevBuf::F32(d)) => {
                         let mut v = vec![0f32; len.max(1)];
                         if len > 0 {
-                            let copied = self.queue.enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<f32>(), &[]).map_err(cl)?;
-                            slot.events
-                                .push(ring.queue.enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()]).map_err(cl)?);
+                            let copied = self
+                                .queue
+                                .enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<f32>(), &[])
+                                .map_err(cl)?;
+                            slot.events.push(
+                                ring.queue
+                                    .enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()])
+                                    .map_err(cl)?,
+                            );
                         }
                         slot.staging.push(Staging::F32(v));
                     }
                     (DevBuf::F64(s), DevBuf::F64(d)) => {
                         let mut v = vec![0f64; len.max(1)];
                         if len > 0 {
-                            let copied = self.queue.enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<f64>(), &[]).map_err(cl)?;
-                            slot.events
-                                .push(ring.queue.enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()]).map_err(cl)?);
+                            let copied = self
+                                .queue
+                                .enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<f64>(), &[])
+                                .map_err(cl)?;
+                            slot.events.push(
+                                ring.queue
+                                    .enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()])
+                                    .map_err(cl)?,
+                            );
                         }
                         slot.staging.push(Staging::F64(v));
                     }

@@ -919,7 +919,11 @@ impl Translator {
         let mut input_ty = self.ty(initial).clone();
         if kind == RegionKind::Each {
             if input_ty.shape.rank() != 1 {
-                return err(if cells { "m_ap requires a vector" } else { "e_ach requires a vector" });
+                return err(if cells {
+                    "m_ap requires a vector"
+                } else {
+                    "e_ach requires a vector"
+                });
             }
             input_ty.shape = Shape::scalar();
         }
@@ -2027,7 +2031,9 @@ impl Translator {
                 // (stacking the boxes) accepts the result.
                 if self.regions && matches!(r, V::Node(_) | V::Static(_, _)) {
                     let region = self.region_map(l, r)?;
-                    let V::Node(id) = region else { unreachable!("a traced region is a node") };
+                    let V::Node(id) = region else {
+                        unreachable!("a traced region is a node")
+                    };
                     return Ok(V::Mixable(id));
                 }
                 err("m_ap boxes its results, which the device cannot hold (m_ix over m_ap of a vector is the lowered form, under regions)")

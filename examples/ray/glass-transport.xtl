@@ -21,20 +21,19 @@ cap := 4
 origins := studiocamera rt:o_rigins 1
 directions := ((studiocamera rt:r_ays width c_at height)_ r_ange width * height)
 ## One camera origin is shared by this explicitly pinhole scene.
-## GPU mapping uses scalar components until mapped cell results are supported.
-u:g_lassChannels := { scene clip environment origin directions seed cap indices ->
-  '{ index ->
-    pixel := 1 + (index - 1) d_iv 3
-    channel := 1 + (index - 1) m_od 3
+## Each pixel is one mapped lane tracing once and returning its RGB cell
+## (m_ix over m_ap's boxes, kept as one mapped-cell region on the GPU).
+u:g_lassPixels := { scene clip environment origin directions seed cap pixels ->
+  m_ix '{ pixel ->
     d := 1 3 r_eshape pixel s_elect directions
     medium := scene gl:m_ediums origin
     sample := 1 r_eshape pixel - 1
     color := (((((((scene gl:r_ender clip)_ environment)_ origin)_ d)_ medium)_ sample)_ seed c_at cap)
-    channel s_elect r_avel color
-  } e_ach indices
+    r_avel color
+  } m_ap pixels
 }
-indices := f_loor f_loat r_ange 3 * width * height
-linear := ((width * height) c_at 3) r_eshape (((((((scene u:g_lassChannels clip)_ 2 3 r_eshape ambient c_at background)_ origins)_ directions)_ 123)_ cap)_ indices)
+pixels := f_loor f_loat r_ange width * height
+linear := (((((((scene u:g_lassPixels clip)_ 2 3 r_eshape ambient c_at background)_ origins)_ directions)_ 123)_ cap)_ pixels)
 display := 1.0 rt:s_rgb linear
 r_avel linear
 r_avel display

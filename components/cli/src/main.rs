@@ -408,7 +408,9 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
                 return Err(Error("resident batch progression currently supports cpu/opencl only".into()));
             }
             if ring > 0 && !device.starts_with("opencl:") {
-                return Err(Error("--ring keeps outputs resident on an OpenCL device (--device opencl:N)".into()));
+                return Err(Error(
+                    "--ring keeps outputs resident on an OpenCL device (--device opencl:N)".into(),
+                ));
             }
             let outputs = if device == "cpu" {
                 let mut outputs = Vec::new();
@@ -431,12 +433,11 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
                 let first = std::time::Instant::now();
                 let (mut session, initial) = Prepared::new(&checked, &plan(&checked, &schedule), &inputs, index)?;
                 if timed {
-                    // What the device's compiler gave each work-item, once.
-                    let memory = session.kernel_private_memory()?;
-                    if let Some((name, bytes)) = memory.iter().max_by_key(|(_, bytes)| *bytes) {
-                        eprintln!("private memory: maximum {bytes} bytes a work-item ({name})");
-                    }
-                    for (name, bytes) in memory.iter().filter(|(name, _)| name.starts_with("region_")) {
+                    // What the device's compiler gave each work-item: the
+                    // five costliest kernels, once.
+                    let mut memory = session.kernel_private_memory()?;
+                    memory.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+                    for (name, bytes) in memory.iter().take(5) {
                         eprintln!("private memory: {name} {bytes} bytes a work-item");
                     }
                 }
