@@ -26,8 +26,16 @@ fn validates_fixed_state_capture_and_scalar_map_contracts() {
     assert!(check(changed).unwrap_err().0.contains("repeated state must keep type"));
     let missing = wrapper("%s = input i64 [2]\n%c = input i64 []\noutput %s\n", RegionKind::Repeat(3));
     assert!(check(missing).unwrap_err().0.contains("inputs must match arguments"));
-    let nonscalar = wrapper("%s = input i64 []\n%r = reshape [2] %s\noutput %r\n", RegionKind::Each);
-    assert!(check(nonscalar).unwrap_err().0.contains("must return a scalar"));
+    // An each body may return a fixed-shape cell: each item's cell stacks
+    // on a new leading axis (m_ix over m_ap's boxes), so the two-item
+    // input with a two-item cell makes a 2 by 2 result.
+    let cells = wrapper("%s = input i64 []\n%r = reshape [2] %s\noutput %r\n", RegionKind::Each);
+    let c = check(cells).unwrap();
+    assert_eq!(c.ty(ValueId(1)).shape, Shape(vec![2, 2]));
+    assert_eq!(
+        interp::run(&c, &HashMap::new()).unwrap(),
+        vec![Array::ints(Shape(vec![2, 2]), vec![3, 3, 4, 4])]
+    );
     let mut invalid = wrapper("%s = input i64 [2]\noutput %s\n", RegionKind::Repeat(1));
     if let Op::Region { body, .. } = &mut invalid.values[1].op {
         body.outputs[0] = ValueId(99);

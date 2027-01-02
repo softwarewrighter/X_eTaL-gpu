@@ -188,10 +188,20 @@ fn evaluate(v: &Value, ty: &Ty, values: &[Array], inputs: &HashMap<String, Array
                         bound.insert(first.clone(), Array::new(source.scalar, Shape::scalar(), data)?);
                         result.push(run(&inner, &bound)?.remove(0));
                     }
+                    // Each item's cell, row-major, in item order: a scalar
+                    // body gives one value per item, a fixed-shape body the
+                    // stacked cells (m_ix over m_ap's boxes).
+                    let cells = |a: &Array| (0..a.shape.len()).collect::<Vec<_>>();
                     let data = match ty.scalar {
-                        Scalar::I32 | Scalar::I64 => Data::Int(result.iter().map(|a| a.at(0).int()).collect()),
-                        Scalar::F32 | Scalar::F64 => Data::Float(result.iter().map(|a| a.at(0).float()).collect()),
-                        Scalar::Bool => Data::Bool(result.iter().map(|a| a.at(0).boolean()).collect()),
+                        Scalar::I32 | Scalar::I64 => {
+                            Data::Int(result.iter().flat_map(|a| cells(a).into_iter().map(|k| a.at(k).int()).collect::<Vec<_>>()).collect())
+                        }
+                        Scalar::F32 | Scalar::F64 => {
+                            Data::Float(result.iter().flat_map(|a| cells(a).into_iter().map(|k| a.at(k).float()).collect::<Vec<_>>()).collect())
+                        }
+                        Scalar::Bool => {
+                            Data::Bool(result.iter().flat_map(|a| cells(a).into_iter().map(|k| a.at(k).boolean()).collect::<Vec<_>>()).collect())
+                        }
                     };
                     Array::new(ty.scalar, ty.shape.clone(), data)?
                 }

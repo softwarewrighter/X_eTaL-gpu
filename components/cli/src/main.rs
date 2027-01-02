@@ -35,6 +35,7 @@ usage: xetal-gpu COMMAND FILE [OPTIONS]
       [--time]                       on a device, where the time went, to standard error
       [--repeat N] [--refresh NAME]...   reuse kernels/buffers; reupload named inputs each repeat
       [--advance NAME=STEP]... [--save-repeats DIR]   advance scalar Int inputs; save every CPU/OpenCL repeat
+      [--ring N]                     keep outputs in N resident slots; each export overlaps the next repeat
   print FILE.xir                 the program in its canonical text form
   kernel FILE.xir [SCHEDULE]     the OpenCL C 1.2 source it would run (--backend mojo: the Mojo source)
   memory FILE.xir [SCHEDULE]     logical/physical allocation bytes, buffers, launches and guards
@@ -327,6 +328,7 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
             let mut rest: Vec<String> = Vec::new();
             let mut timed = false;
             let mut repeat = 1usize;
+            let mut ring = 0usize;
             let mut refresh = Vec::new();
             let mut advances = Vec::new();
             let mut save_repeats = None;
@@ -363,6 +365,14 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
                         );
                         i += 2;
                     }
+                    "--ring" => {
+                        ring = args
+                            .get(i + 1)
+                            .and_then(|n| n.parse().ok())
+                            .filter(|n| *n > 0)
+                            .ok_or_else(|| Error("--ring needs a positive slot count".into()))?;
+                        i += 2;
+                    }
                     "--device" => {
                         device = args
                             .get(i + 1)
@@ -397,6 +407,9 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
             if device == "mojo" && (!advances.is_empty() || save_repeats.is_some()) {
                 return Err(Error("resident batch progression currently supports cpu/opencl only".into()));
             }
+            if ring > 0 && !device.starts_with("opencl:") {
+                return Err(Error("--ring keeps outputs resident on an OpenCL device (--device opencl:N)".into()));
+            }
             let outputs = if device == "cpu" {
                 let mut outputs = Vec::new();
                 for n in 1..=repeat {
@@ -417,6 +430,20 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
                     .map_err(|_| Error(format!("--device opencl:N takes a number, got `{device}`")))?;
                 let first = std::time::Instant::now();
                 let (mut session, initial) = Prepared::new(&checked, &plan(&checked, &schedule), &inputs, index)?;
+                if timed {
+                    // What the device's compiler gave each work-item, once.
+                    let memory = session.kernel_private_memory()?;
+                    if let Some((name, bytes)) = memory.iter().max_by_key(|(_, bytes)| *bytes) {
+                        eprintln!("private memory: maximum {bytes} bytes a work-item ({name})");
+                    }
+                    for (name, bytes) in memory.iter().filter(|(name, _)| name.starts_with("region_")) {
+                        eprintln!("private memory: {name} {bytes} bytes a work-item");
+                    }
+                }
+                let mut frames = if ring > 0 { Some(session.ring(ring)?) } else { None };
+                // With a ring, a frame is exported one repeat later, so its
+                // read toward the host overlaps the next repeat's kernels.
+                let mut pending: Option<(usize, usize)> = None;
                 let mut outputs = Vec::new();
                 for n in 1..=repeat {
                     let start = std::time::Instant::now();
@@ -428,9 +455,27 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
                             upload += session.rebind(name, &inputs[name])?;
                         }
                     }
-                    let (out, mut st) = session.run_timed()?;
-                    outputs = out;
-                    batches::save(save_repeats.as_ref(), n, &outputs)?;
+                    let mut st = match &mut frames {
+                        Some(r) => {
+                            let (slot, st) = session.run_ring(r)?;
+                            if let Some((previous, m)) = pending.take() {
+                                let (out, waited) = r.take(previous)?;
+                                batches::save(save_repeats.as_ref(), m, &out)?;
+                                if timed {
+                                    eprintln!("repeat {m} export: waited {waited:.3} ms after later work");
+                                }
+                                outputs = out;
+                            }
+                            pending = Some((slot, n));
+                            st
+                        }
+                        None => {
+                            let (out, st) = session.run_timed()?;
+                            outputs = out;
+                            batches::save(save_repeats.as_ref(), n, &outputs)?;
+                            st
+                        }
+                    };
                     st.upload_ms = if n == 1 { initial.upload_ms } else { upload };
                     st.setup_ms = if n == 1 { initial.setup_ms } else { 0.0 };
                     st.total_ms = if n == 1 { first.elapsed() } else { start.elapsed() }.as_secs_f64() * 1000.0;
@@ -440,6 +485,14 @@ fn dispatch(args: &[String], regions: bool) -> Result<()> {
                         st.setup_ms, st.upload_ms, st.kernels_ms, st.launch_ms, st.download_ms, st.total_ms
                     );
                     }
+                }
+                if let (Some(r), Some((previous, m))) = (&mut frames, pending.take()) {
+                    let (out, waited) = r.take(previous)?;
+                    batches::save(save_repeats.as_ref(), m, &out)?;
+                    if timed {
+                        eprintln!("repeat {m} export: waited {waited:.3} ms at the end of the sequence");
+                    }
+                    outputs = out;
                 }
                 outputs
             } else if device == "mojo" {

@@ -57,6 +57,10 @@ fn mapped_nested_loop_preserves_failure_order_and_recovers_after_rebinding() {
     let p = plan(&c, &Schedule::default());
     assert_eq!(p.launches.len(), 1);
     assert_eq!(p.guard_checks.len(), 1, "one host read for the region");
+    assert!(
+        p.guard_checks[0].first.is_some(),
+        "the boundary reads the device-reduced first failing lane, not every lane's flag"
+    );
     let good = Array::ints(Shape(vec![3]), vec![5, 6, 7]);
     let inputs = HashMap::from([("x".into(), good.clone())]);
     assert_eq!(interp::run(&c, &inputs).unwrap()[0].data, Data::Int(vec![2, 3, 4]));
@@ -358,4 +362,106 @@ fn private_float64_region_values_enable_fp64_even_with_integer_buffers() {
         let (mut device, _) = xetal_gpu_runtime::Prepared::new(&c, &p, &inputs, d.index).unwrap();
         assert_eq!(device.run_timed().unwrap().0, interp::run(&c, &inputs).unwrap());
     }
+}
+
+#[test]
+fn mapped_cells_stack_fixed_shape_results_in_one_kernel() {
+    // `m_ix 'f m_ap v`: each lane writes its item's fixed-shape cell, so a
+    // vector result needs one trace per item, not one per component.
+    let c = lower(
+        "{ x -> table := 3 2 r_eshape 1.0 2.0 3.0 4.0 5.0 6.0; m_ix '{ item -> r_avel item s_elect table } m_ap x }",
+        &[3],
+        Scalar::I64,
+    );
+    let p = plan(&c, &Schedule::default());
+    assert_eq!(p.launches.iter().filter(|l| l.kernel.starts_with("region_")).count(), 1);
+    let inputs = HashMap::from([("x".into(), Array::ints(Shape(vec![3]), vec![3, 1, 2]))]);
+    let expected = interp::run(&c, &inputs).unwrap();
+    assert_eq!(expected[0].shape, Shape(vec![3, 2]));
+    assert_eq!(expected[0].data, Data::Float(vec![5., 6., 1., 2., 3., 4.]));
+    for d in devices() {
+        let (mut prepared, _) = xetal_gpu_runtime::Prepared::new(&c, &p, &inputs, d.index).unwrap();
+        assert_eq!(prepared.run_timed().unwrap().0, expected);
+    }
+}
+
+#[test]
+fn mapped_cells_preserve_failure_order_and_recover_after_rebinding() {
+    let c = lower(
+        "{ x -> m_ix '{ item -> item = 0 ? @ p_anic< \"zero\"; item = 1 ? @ p_anic< \"one\"; item * 1 2 } m_ap x }",
+        &[3],
+        Scalar::I64,
+    );
+    let p = plan(&c, &Schedule::default());
+    assert_eq!(p.guard_checks.len(), 1, "one host read for the region");
+    let good = Array::ints(Shape(vec![3]), vec![5, 6, 7]);
+    let inputs = HashMap::from([("x".into(), good.clone())]);
+    assert_eq!(interp::run(&c, &inputs).unwrap()[0].data, Data::Int(vec![5, 10, 6, 12, 7, 14]));
+    let mut prepared: Vec<_> = devices()
+        .into_iter()
+        .map(|d| xetal_gpu_runtime::Prepared::new(&c, &p, &inputs, d.index).unwrap().0)
+        .collect();
+    for values in [vec![2, 0, 1], vec![0, 1, 8], vec![5, 6, 7]] {
+        let array = Array::ints(Shape(vec![3]), values);
+        let bound = HashMap::from([("x".into(), array.clone())]);
+        let expected = interp::run(&c, &bound);
+        for device in &mut prepared {
+            device.rebind("x", &array).unwrap();
+            match &expected {
+                Ok(out) => assert_eq!(device.run_timed().unwrap().0, *out),
+                Err(e) => assert_eq!(device.run_timed().unwrap_err().0, e.0),
+            }
+        }
+    }
+}
+
+#[test]
+fn nested_mapped_cells_inside_an_each_body() {
+    // A cell map nested in a mapped lane: the inner region writes each
+    // item's cell at the item's offset within the lane's local array.
+    let c = lower(
+        "{ x -> iota := f_loor f_loat r_ange 3; '{ item -> '+ r_/ r_avel m_ix '{ k -> (f_loat k) * (f_loat item) * 1.0 2.0 } m_ap iota } e_ach x }",
+        &[2],
+        Scalar::I64,
+    );
+    let p = plan(&c, &Schedule::default());
+    assert_eq!(p.launches.iter().filter(|l| l.kernel.starts_with("region_")).count(), 1);
+    let inputs = HashMap::from([("x".into(), Array::ints(Shape(vec![2]), vec![1, 2]))]);
+    let expected = interp::run(&c, &inputs).unwrap();
+    // Each item: sum over k in 1..=3 of k*item*(1+2) = 18*item.
+    assert_eq!(expected[0].data, Data::Float(vec![18., 36.]));
+    for d in devices() {
+        let (mut prepared, _) = xetal_gpu_runtime::Prepared::new(&c, &p, &inputs, d.index).unwrap();
+        assert_eq!(prepared.run_timed().unwrap().0, expected);
+    }
+}
+
+#[test]
+fn mapped_cells_refusals_keep_evaluator_parity() {
+    let lower_err = |src: &str, shape: &[usize], regions: bool| {
+        let ty = Ty {
+            scalar: Scalar::I64,
+            shape: Shape(shape.to_vec()),
+        };
+        xetal_gpu_lower::lower_function_regions(src, &[("x".into(), ty)], Path::new("."), "", regions)
+            .unwrap_err()
+            .0
+    };
+    // m_ap's boxes reach only m_ix; any other consumer is refused.
+    let e = lower_err("{ x -> t_ally '{ i -> i } m_ap x }", &[3], true);
+    assert!(e.contains("m_ix"), "{e}");
+    // m_ix over anything but m_ap's boxes is refused.
+    let e = lower_err("{ x -> m_ix x }", &[3], true);
+    assert!(e.contains("m_ix is lowered only directly over m_ap"), "{e}");
+    // Ordinary lowering has no region to trace the map into.
+    let e = lower_err("{ x -> m_ix '{ i -> i * 1 2 } m_ap x }", &[3], false);
+    assert!(e.contains("m_ap boxes its results"), "{e}");
+    // The evaluator's m_ix over no boxes gives an empty vector, not an
+    // empty array of the cells' shape: refused rather than mislowered.
+    let e = lower_err("{ x -> m_ix '{ i -> i * 1 2 } m_ap x }", &[0], true);
+    assert!(e.contains("empty vector"), "{e}");
+    // Scalar cells of an empty map keep the empty vector the evaluator gives.
+    let c = lower("{ x -> m_ix '{ i -> i + 1 } m_ap x }", &[0], Scalar::I64);
+    let inputs = HashMap::from([("x".into(), Array::ints(Shape(vec![0]), vec![]))]);
+    assert_eq!(interp::run(&c, &inputs).unwrap()[0].data, Data::Int(vec![]));
 }

@@ -530,6 +530,11 @@ enum V {
     Unit,
     Tuple(Vec<V>),
     Where(ValueId),
+    /// `'f m_ap v` under regions: the boxed per-item results, already
+    /// traced as one mapped region whose lanes each write a fixed-shape
+    /// cell. Only `m_ix` accepts it (stacking the boxes is the region's
+    /// result); boxes themselves never reach the device.
+    Mixable(ValueId),
 }
 
 #[derive(Clone)]
@@ -560,6 +565,7 @@ impl V {
             V::Unit => "unit".into(),
             V::Tuple(_) => "tuple".into(),
             V::Where(_) => "bounded Boolean positions (count/first only)".into(),
+            V::Mixable(_) => "boxed m_ap results (only m_ix stacks them)".into(),
         }
     }
 }
@@ -899,14 +905,21 @@ impl Translator {
     /// scope and capture every external SSA value explicitly. Array constants
     /// are hoisted, so scene data is shared rather than copied per work-item.
     fn region(&mut self, f: V, x: V, kind: RegionKind) -> Result<V> {
-        self.region_count(f, x, kind, None)
+        self.region_count(f, x, kind, None, false)
     }
-    fn region_count(&mut self, f: V, x: V, kind: RegionKind, count: Option<ValueId>) -> Result<V> {
+    /// `'f m_ap v` traced as one mapped region: each lane writes its item's
+    /// fixed-shape cell, and `m_ix` stacks them on a new leading axis. The
+    /// trace forces one static cell shape, exactly the case where the
+    /// evaluator's `m_ix` never pads.
+    fn region_map(&mut self, f: V, x: V) -> Result<V> {
+        self.region_count(f, x, RegionKind::Each, None, true)
+    }
+    fn region_count(&mut self, f: V, x: V, kind: RegionKind, count: Option<ValueId>, cells: bool) -> Result<V> {
         let initial = self.node(x, "state")?;
         let mut input_ty = self.ty(initial).clone();
         if kind == RegionKind::Each {
             if input_ty.shape.rank() != 1 {
-                return err("e_ach requires a vector");
+                return err(if cells { "m_ap requires a vector" } else { "e_ach requires a vector" });
             }
             input_ty.shape = Shape::scalar();
         }
@@ -916,11 +929,17 @@ impl Translator {
         let result = self.apply(f, V::Node(state))?;
         let output = self.node(result, "region_result")?;
         let out_ty = self.ty(output).clone();
-        if (kind == RegionKind::Each && !out_ty.shape.is_scalar())
+        if (kind == RegionKind::Each && !cells && !out_ty.shape.is_scalar())
             || (matches!(kind, RegionKind::Repeat(_) | RegionKind::RepeatDynamic) && out_ty != input_ty)
         {
             self.rollback(mark);
             return err("region body must preserve state type or return a scalar from each");
+        }
+        if cells && !out_ty.shape.is_scalar() && self.ty(initial).shape.is_empty() {
+            // The evaluator's m_ix over no boxes gives an empty vector, not
+            // an empty array of the cells' shape.
+            self.rollback(mark);
+            return err("m_ix over m_ap of an empty vector is outside the subset the device runs");
         }
         let nodes = self.program.values[start..].to_vec();
         self.rollback(mark);
@@ -1239,7 +1258,7 @@ impl Translator {
                         if !self.ty(count).scalar.is_int() || !self.ty(count).shape.is_scalar() {
                             return Err(reason);
                         }
-                        return self.region_count(*f, x, RegionKind::RepeatDynamic, Some(count));
+                        return self.region_count(*f, x, RegionKind::RepeatDynamic, Some(count), false);
                     }
                     Err(reason) => return Err(reason),
                 };
@@ -1300,6 +1319,17 @@ impl Translator {
                 v => v,
             });
         }
+        if p.name == "m_ap" && matches!(x, V::Fun(_) | V::Prim(_) | V::Waiting { .. }) {
+            // `'f m_ap v`: the function kept until the data arrives.
+            return Ok(V::Waiting {
+                prim: Prim {
+                    name: "m_ap".into(),
+                    axes: Vec::new(),
+                    funs: Vec::new(),
+                },
+                left: Box::new(x),
+            });
+        }
         if p.name == "p_ower" && matches!(x, V::Fun(_) | V::Prim(_) | V::Waiting { .. }) {
             // `'f p_ower`: the function kept until the count and the data arrive.
             return Ok(V::Power {
@@ -1331,6 +1361,15 @@ impl Translator {
                 }
                 Ok(V::Where(mask))
             }
+            "m_ix" => match x {
+                // m_ap already traced the mapped region; its result IS the
+                // stacked cells, so m_ix only unwraps the marker.
+                V::Mixable(id) => Ok(V::Node(id)),
+                other => err(format!(
+                    "m_ix is lowered only directly over m_ap's boxed results, got a {}",
+                    other.what()
+                )),
+            },
             "t_ally" if matches!(x, V::Where(_)) => {
                 let V::Where(mask) = x else { unreachable!() };
                 self.where_count(mask)
@@ -1981,6 +2020,18 @@ impl Translator {
                 Ok(V::Node(self.push("tb", None, Op::Table { op, a, b })?))
             }
             "u_se<" => Ok(V::Unit),
+            "m_ap" => {
+                // `'f m_ap v`: f on each item, each result boxed. Boxes never
+                // reach the device: under regions the whole map is traced as
+                // one mapped region of fixed-shape cells, and only `m_ix`
+                // (stacking the boxes) accepts the result.
+                if self.regions && matches!(r, V::Node(_) | V::Static(_, _)) {
+                    let region = self.region_map(l, r)?;
+                    let V::Node(id) = region else { unreachable!("a traced region is a node") };
+                    return Ok(V::Mixable(id));
+                }
+                err("m_ap boxes its results, which the device cannot hold (m_ix over m_ap of a vector is the lowered form, under regions)")
+            }
             "e_ach" => {
                 // `'f e_ach v`: f on each item of v, known now (r_ange n, a strand); each
                 // result a single value, the results a vector (a nested result is not an array).

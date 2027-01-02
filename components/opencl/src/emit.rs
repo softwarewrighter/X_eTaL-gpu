@@ -40,6 +40,10 @@ pub(super) struct Builder<'a> {
     /// The elementwise values gathered for the next kernel, and its shape.
     group: Vec<ValueId>,
     group_shape: Option<Shape>,
+    /// One shared one-item i32 buffer every region's failing lanes
+    /// atomic_min their lane index into, made on first use. Boundaries
+    /// serialize on the in-order queue, so regions never share a live value.
+    pub(super) first_fail: Option<BufferId>,
 }
 
 /// Build the plan for a checked program under a schedule.
@@ -69,6 +73,7 @@ pub fn plan(checked: &Checked, schedule: &Schedule) -> Plan {
         users,
         group: Vec::new(),
         group_shape: None,
+        first_fail: None,
     };
     let outputs: HashSet<ValueId> = program.outputs.iter().copied().collect();
     for (i, v) in program.values.iter().enumerate() {
@@ -139,6 +144,7 @@ pub fn plan(checked: &Checked, schedule: &Schedule) -> Plan {
                     buffer: buf,
                     message: message.clone(),
                     codes: vec![],
+                    first: None,
                 });
             }
             Op::Map { .. } | Op::Select { .. } | Op::Cast { .. } => {

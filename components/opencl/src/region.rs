@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::fmt::Write;
 
 use super::{cast_expr, literal, map_expr, Builder, Place};
-use crate::{Arg, Elem, GuardCheck, Init, KernelInfo, Launch};
+use crate::{Arg, BufferId, Elem, GuardCheck, Init, KernelInfo, Launch};
 use xetal_gpu_xir::{check, Checked, Const, MapOp, Op, Program, RegionKind, ValueId};
 
 #[derive(Clone)]
@@ -36,7 +36,14 @@ impl Local<'_> {
     }
     fn fail(&mut self, condition: &str, message: String) {
         self.codes.push(message);
-        let _ = writeln!(self.source, "if ({condition}) {{ status[i] = {}; return; }}", self.codes.len());
+        // The lane records its first failure's code and folds its lane index
+        // into the shared minimum, so the boundary reads one value, not a
+        // flag per lane, and still reports the first mapped lane's failure.
+        let _ = writeln!(
+            self.source,
+            "if ({condition}) {{ status[i] = {}; atomic_min(first_fail, (int)i); return; }}",
+            self.codes.len()
+        );
     }
     fn region(&mut self, kind: RegionKind, body: &Program, args: &[Read]) -> Read {
         let checked = check(body.clone()).expect("checked region");
@@ -132,9 +139,11 @@ impl Local<'_> {
                 let result = if *kind == RegionKind::Each {
                     let name = self.fresh();
                     let elem = self.schedule.elem(ty.scalar);
+                    let items = checked.ty(value.op.args()[0]).shape.len();
+                    let cell = ty.shape.len() / items.max(1);
                     let _ = writeln!(self.source, "{elem} {name}[{}];", ty.shape.len().max(1));
                     let j = self.fresh();
-                    let _ = writeln!(self.source, "for (size_t {j}=0; {j}<{}; ++{j}) {{", ty.shape.len());
+                    let _ = writeln!(self.source, "for (size_t {j}=0; {j}<{items}; ++{j}) {{");
                     let item = self.fresh();
                     let _ = writeln!(
                         self.source,
@@ -149,7 +158,18 @@ impl Local<'_> {
                         literal: false,
                     };
                     let result = self.region(RegionKind::Each, body, &local_args);
-                    let _ = writeln!(self.source, "{name}[{j}] = {};\n}}", result.at("0"));
+                    // The item's cell, row-major at the item's offset; a
+                    // scalar body writes one value, as it always did.
+                    if cell == 1 {
+                        let _ = writeln!(self.source, "{name}[{j}] = {};\n}}", result.at("0"));
+                    } else {
+                        let c = self.fresh();
+                        let _ = writeln!(
+                            self.source,
+                            "for (size_t {c}=0; {c}<{cell}; ++{c}) {name}[{j}*{cell}+{c}] = {};\n}}",
+                            result.at(&c)
+                        );
+                    }
                     Read {
                         base: name,
                         scalar: false,
@@ -433,8 +453,37 @@ impl Builder<'_> {
         let status = self.buffer(None, Elem::I32, lanes, Init::Device);
         params.push("__global int *status".into());
         launch_args.push(Arg::Buffer(status));
+        let first = if local.codes.is_empty() {
+            None
+        } else {
+            // One shared cell for every region: a boundary reads it before
+            // the next region launches, so no two regions' values are live
+            // at once, and it stays MAX while every lane passes.
+            let first = *self.first_fail.get_or_insert_with(|| {
+                let id = BufferId(self.buffers.len());
+                self.buffers.push(crate::Buffer {
+                    id,
+                    value: None,
+                    name: "first_fail".into(),
+                    elem: Elem::I32,
+                    len: 1,
+                    init: Init::Const(Const::Int(vec![i64::from(i32::MAX)])),
+                });
+                id
+            });
+            params.push("__global int *first_fail".into());
+            launch_args.push(Arg::Buffer(first));
+            Some(first)
+        };
         let tail = if kind == RegionKind::Each {
-            format!("output[i] = {};", result.at("0"))
+            // One fixed-shape cell per lane, row-major at the lane's offset;
+            // a scalar body writes the single value it always wrote.
+            let cell = self.ty(id).shape.len() / lanes.max(1);
+            if cell == 1 {
+                format!("output[i] = {};", result.at("0"))
+            } else {
+                format!("for (size_t j=0; j<{cell}; ++j) output[i*{cell}+j] = {};", result.at("j"))
+            }
         } else {
             format!(
                 "for (size_t j=0; j<{}; ++j) output[j] = {};",
@@ -470,6 +519,7 @@ impl Builder<'_> {
                 buffer: status,
                 message: "region validation".into(),
                 codes: local.codes,
+                first,
             });
         }
         self.places.insert(id, Place::Buffer(output));

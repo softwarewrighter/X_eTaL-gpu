@@ -356,6 +356,11 @@ pub struct GuardCheck {
     pub message: String,
     /// Empty for a scalar Bool; otherwise lane flags index these messages (1-based).
     pub codes: Vec<String>,
+    /// For lane flags: a one-item i32 buffer holding the lowest failing
+    /// lane (kernel-side atomic_min; i32::MAX while every lane passes).
+    /// The host reads this single value, and only on a failure the one
+    /// failing lane's flag, instead of downloading every lane's flag.
+    pub first: Option<BufferId>,
 }
 
 /// The whole plan: source, buffers, launches, outputs.

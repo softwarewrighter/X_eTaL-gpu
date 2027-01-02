@@ -118,15 +118,21 @@ pub fn check_value(v: &Value, types: &[Ty], preceding: &[Value]) -> Result<Ty> {
                 RegionKind::Repeat(_) | RegionKind::RepeatDynamic if result != &first => {
                     return err(format!("%{name}: repeated state must keep type {first}, got {result}"))
                 }
-                RegionKind::Each if !result.shape.is_scalar() => return err(format!("%{name}: each body must return a scalar")),
                 _ => {}
             }
             Ty {
                 scalar: result.scalar,
-                shape: if *kind == RegionKind::Once {
-                    result.shape.clone()
-                } else {
-                    ty_of(args[0]).shape.clone()
+                shape: match kind {
+                    RegionKind::Once => result.shape.clone(),
+                    // Each item's fixed-shape cell stacks on a new leading
+                    // axis (m_ix over m_ap's boxes); a scalar body keeps
+                    // the input vector's shape, as e_ach always had.
+                    RegionKind::Each => {
+                        let mut dims = vec![ty_of(args[0]).shape.len()];
+                        dims.extend(result.shape.0.iter().copied());
+                        Shape(dims)
+                    }
+                    _ => ty_of(args[0]).shape.clone(),
                 },
             }
         }

@@ -23,7 +23,7 @@ use opencl3::program::{
     Program, CL_PROGRAM_BINARY_TYPE_COMPILED_OBJECT, CL_PROGRAM_BINARY_TYPE_EXECUTABLE, CL_PROGRAM_BINARY_TYPE_LIBRARY,
     CL_PROGRAM_BINARY_TYPE_NONE,
 };
-use opencl3::types::{cl_long, CL_BLOCKING};
+use opencl3::types::{cl_long, CL_BLOCKING, CL_NON_BLOCKING};
 
 use xetal_gpu_opencl::{Arg, BufferId, Elem, Init, Plan};
 use xetal_gpu_xir::{Array, Checked, Const, Data, Error, Result, Scalar, Shape};
@@ -351,8 +351,12 @@ pub struct Prepared {
     allocations: Vec<usize>,
     kernels: HashMap<String, Kernel>,
     queue: CommandQueue,
+    dev: Device,
+    /// A failed run may leave region first-fail cells holding a lane;
+    /// the next run restores them to MAX first.
+    poisoned: bool,
     _program: Option<Program>,
-    _context: Context,
+    context: Context,
 }
 
 impl Prepared {
@@ -429,7 +433,20 @@ impl Prepared {
                     check_positions(plan, b.id, name, a)?;
                     Some(a.clone())
                 }
-                Init::Const(c) => Some(const_array(c, checked.ty(b.value.expect("a const holds a value")).scalar, len)?),
+                Init::Const(c) => {
+                    // A plan-internal constant (a region's first-fail cell)
+                    // holds no program value; its scalar follows its element.
+                    let scalar = match b.value {
+                        Some(v) => checked.ty(v).scalar,
+                        None => match b.elem {
+                            Elem::I32 => Scalar::I32,
+                            Elem::I64 => Scalar::I64,
+                            Elem::F32 => Scalar::F32,
+                            Elem::F64 => Scalar::F64,
+                        },
+                    };
+                    Some(const_array(c, scalar, len)?)
+                }
                 Init::Device => None,
             };
             let buf = unsafe {
@@ -479,8 +496,10 @@ impl Prepared {
                 allocations: memory.assignments,
                 kernels,
                 queue,
+                dev,
+                poisoned: false,
                 _program: program,
-                _context: context,
+                context,
             },
             stats,
         ))
@@ -533,10 +552,89 @@ impl Prepared {
     /// Execute with resident inputs; setup and upload times are zero. Outputs
     /// are read back on each call. Intermediate buffers are overwritten by kernels.
     pub fn run_timed(&mut self) -> Result<(Vec<Array>, Stats)> {
+        // A failed run may leave a region's first-fail cell holding its
+        // lane; restore MAX so this run's boundaries read fresh values.
+        if self.poisoned {
+            self.reset_first_fail()?;
+            self.poisoned = false;
+        }
+        let r = self.run_timed_inner();
+        if r.is_err() {
+            self.poisoned = true;
+        }
+        r
+    }
+
+    /// Write i32::MAX into every region first-fail cell the plan holds.
+    fn reset_first_fail(&mut self) -> Result<()> {
+        let mut ids: Vec<BufferId> = self.plan.guard_checks.iter().filter_map(|g| g.first).collect();
+        ids.sort_by_key(|id| id.0);
+        ids.dedup();
+        for id in ids {
+            let DevBuf::I32(b) = &mut self.bufs[self.allocations[id.0]] else {
+                unreachable!("a first-fail cell is i32");
+            };
+            unsafe {
+                self.queue.enqueue_write_buffer(b, CL_BLOCKING, 0, &[i32::MAX], &[]).map_err(cl)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn run_timed_inner(&mut self) -> Result<(Vec<Array>, Stats)> {
         let start = Instant::now();
         let ms = |t: Instant| t.elapsed().as_secs_f64() * 1000.0;
         let mut stats = Stats::default();
-        let (checked, plan, bufs, kernels, queue) = (&self.checked, &self.plan, &self.bufs, &self.kernels, &self.queue);
+        (stats.launch_ms, stats.kernels_ms) = self.launch_all()?;
+        let (checked, plan, bufs, queue) = (&self.checked, &self.plan, &self.bufs, &self.queue);
+        let allocations = &self.allocations;
+        let phase = Instant::now();
+        // Read the outputs back as the program's types.
+        let mut outputs = Vec::with_capacity(plan.outputs.len());
+        for (value, buf) in &plan.outputs {
+            let b = plan.buffer(*buf);
+            let ty = checked.ty(*value);
+            let data = unsafe {
+                match &bufs[allocations[buf.0]] {
+                    DevBuf::I32(d) => {
+                        let mut v = vec![0i32; b.len.max(1)];
+                        queue.enqueue_read_buffer(d, CL_BLOCKING, 0, &mut v, &[]).map_err(cl)?;
+                        v.truncate(b.len);
+                        from_ints(v.into_iter().map(i64::from).collect(), ty.scalar)
+                    }
+                    DevBuf::I64(d) => {
+                        let mut v = vec![0i64; b.len.max(1)];
+                        queue.enqueue_read_buffer(d, CL_BLOCKING, 0, &mut v, &[]).map_err(cl)?;
+                        v.truncate(b.len);
+                        from_ints(v, ty.scalar)
+                    }
+                    DevBuf::F32(d) => {
+                        let mut v = vec![0f32; b.len.max(1)];
+                        queue.enqueue_read_buffer(d, CL_BLOCKING, 0, &mut v, &[]).map_err(cl)?;
+                        v.truncate(b.len);
+                        Data::Float(v.into_iter().map(f64::from).collect())
+                    }
+                    DevBuf::F64(d) => {
+                        let mut v = vec![0f64; b.len.max(1)];
+                        queue.enqueue_read_buffer(d, CL_BLOCKING, 0, &mut v, &[]).map_err(cl)?;
+                        v.truncate(b.len);
+                        Data::Float(v)
+                    }
+                }
+            };
+            outputs.push(Array::new(ty.scalar, Shape(ty.shape.0.clone()), data)?);
+        }
+        stats.download_ms = ms(phase);
+        stats.total_ms = ms(start);
+        Ok((outputs, stats))
+    }
+
+    /// Enqueue every launch in order, reading each guard boundary as it
+    /// comes, and wait for the queue: the host launch time and the summed
+    /// device kernel intervals.
+    fn launch_all(&self) -> Result<(f64, f64)> {
+        let ms = |t: Instant| t.elapsed().as_secs_f64() * 1000.0;
+        let (plan, bufs, kernels, queue) = (&self.plan, &self.bufs, &self.kernels, &self.queue);
         let phase = Instant::now();
         let allocations = &self.allocations;
         let mut events = Vec::with_capacity(plan.launches.len());
@@ -548,6 +646,35 @@ impl Prepared {
                 let DevBuf::I32(buffer) = &bufs[allocations[guard.buffer.0]] else {
                     unreachable!("guard Bool is i32");
                 };
+                // A region boundary reads the one first-failing-lane cell the
+                // kernel reduced on the device, and the failing lane's code
+                // only on a failure, never a flag per lane.
+                if let Some(first) = guard.first {
+                    let DevBuf::I32(cell) = &bufs[allocations[first.0]] else {
+                        unreachable!("a first-fail cell is i32");
+                    };
+                    let mut lane = [i32::MAX];
+                    unsafe {
+                        queue.enqueue_read_buffer(cell, CL_BLOCKING, 0, &mut lane, &[]).map_err(cl)?;
+                    }
+                    if lane[0] == i32::MAX {
+                        continue;
+                    }
+                    if lane[0] < 0 || lane[0] as usize >= plan.buffer(guard.buffer).len {
+                        return Err(Error("invalid region failure lane".into()));
+                    }
+                    let mut code = [0i32];
+                    unsafe {
+                        queue
+                            .enqueue_read_buffer(buffer, CL_BLOCKING, lane[0] as usize * std::mem::size_of::<i32>(), &mut code, &[])
+                            .map_err(cl)?;
+                    }
+                    let message = guard
+                        .codes
+                        .get(code[0] as usize - 1)
+                        .ok_or_else(|| Error("invalid region error code".into()))?;
+                    return Err(Error(message.clone()));
+                }
                 let mut flag = vec![0i32; if guard.codes.is_empty() { 1 } else { plan.buffer(guard.buffer).len }];
                 unsafe {
                     queue.enqueue_read_buffer(buffer, CL_BLOCKING, 0, &mut flag, &[]).map_err(cl)?;
@@ -591,50 +718,244 @@ impl Prepared {
             }
         }
         queue.finish().map_err(cl)?;
-        stats.launch_ms = ms(phase);
+        let launch_ms = ms(phase);
+        let mut kernels_ms = 0.0;
         for e in &events {
             let (a, b) = (e.profiling_command_start().map_err(cl)?, e.profiling_command_end().map_err(cl)?);
-            stats.kernels_ms += b.saturating_sub(a) as f64 / 1e6;
+            kernels_ms += b.saturating_sub(a) as f64 / 1e6;
         }
-        let phase = Instant::now();
-        // Read the outputs back as the program's types.
-        let mut outputs = Vec::with_capacity(plan.outputs.len());
-        for (value, buf) in &plan.outputs {
-            let b = plan.buffer(*buf);
-            let ty = checked.ty(*value);
-            let data = unsafe {
-                match &bufs[allocations[buf.0]] {
-                    DevBuf::I32(d) => {
-                        let mut v = vec![0i32; b.len.max(1)];
-                        queue.enqueue_read_buffer(d, CL_BLOCKING, 0, &mut v, &[]).map_err(cl)?;
-                        v.truncate(b.len);
-                        from_ints(v.into_iter().map(i64::from).collect(), ty.scalar)
-                    }
-                    DevBuf::I64(d) => {
-                        let mut v = vec![0i64; b.len.max(1)];
-                        queue.enqueue_read_buffer(d, CL_BLOCKING, 0, &mut v, &[]).map_err(cl)?;
-                        v.truncate(b.len);
-                        from_ints(v, ty.scalar)
-                    }
-                    DevBuf::F32(d) => {
-                        let mut v = vec![0f32; b.len.max(1)];
-                        queue.enqueue_read_buffer(d, CL_BLOCKING, 0, &mut v, &[]).map_err(cl)?;
-                        v.truncate(b.len);
-                        Data::Float(v.into_iter().map(f64::from).collect())
-                    }
-                    DevBuf::F64(d) => {
-                        let mut v = vec![0f64; b.len.max(1)];
-                        queue.enqueue_read_buffer(d, CL_BLOCKING, 0, &mut v, &[]).map_err(cl)?;
-                        v.truncate(b.len);
-                        Data::Float(v)
-                    }
+        Ok((launch_ms, kernels_ms))
+    }
+
+    /// Each kernel's private memory for one work-item, as the device's
+    /// compiler reports it (CL_KERNEL_PRIVATE_MEM_SIZE), by kernel name.
+    pub fn kernel_private_memory(&self) -> Result<Vec<(String, u64)>> {
+        let mut out: Vec<(String, u64)> = Vec::new();
+        for (name, k) in &self.kernels {
+            out.push((name.clone(), k.get_private_mem_size(self.dev.id()).map_err(cl)?));
+        }
+        out.sort();
+        Ok(out)
+    }
+
+    /// A bounded ring of output snapshots for this session: `capacity`
+    /// device-resident slots, each able to hold one run's outputs, and the
+    /// ring's own transfer queue toward the host.
+    pub fn ring(&self, capacity: usize) -> Result<FrameRing> {
+        if capacity == 0 {
+            return Err(Error("a frame ring holds at least one slot".into()));
+        }
+        #[allow(deprecated)]
+        let queue = CommandQueue::create_default(&self.context, CL_QUEUE_PROFILING_ENABLE).map_err(cl)?;
+        let mut outputs = Vec::new();
+        for (value, buf) in &self.plan.outputs {
+            let ty = self.checked.ty(*value);
+            outputs.push((ty.scalar, ty.shape.0.clone(), self.plan.buffer(*buf).len));
+        }
+        let slots = (0..capacity)
+            .map(|_| {
+                let mut bufs = Vec::new();
+                for (_, buf) in &self.plan.outputs {
+                    let b = self.plan.buffer(*buf);
+                    let len = b.len.max(1);
+                    let buf = unsafe {
+                        match b.elem {
+                            Elem::I32 => DevBuf::I32(Buffer::create(&self.context, CL_MEM_READ_WRITE, len, ptr::null_mut()).map_err(cl)?),
+                            Elem::I64 => DevBuf::I64(Buffer::create(&self.context, CL_MEM_READ_WRITE, len, ptr::null_mut()).map_err(cl)?),
+                            Elem::F32 => DevBuf::F32(Buffer::create(&self.context, CL_MEM_READ_WRITE, len, ptr::null_mut()).map_err(cl)?),
+                            Elem::F64 => DevBuf::F64(Buffer::create(&self.context, CL_MEM_READ_WRITE, len, ptr::null_mut()).map_err(cl)?),
+                        }
+                    };
+                    bufs.push(buf);
                 }
-            };
-            outputs.push(Array::new(ty.scalar, Shape(ty.shape.0.clone()), data)?);
+                Ok(Slot {
+                    frame: None,
+                    bufs,
+                    staging: Vec::new(),
+                    events: Vec::new(),
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(FrameRing {
+            queue,
+            outputs,
+            slots,
+            next: 0,
+        })
+    }
+
+    /// Execute with resident inputs and snapshot the outputs into the
+    /// ring's next slot instead of reading them back: a buffer-to-buffer
+    /// copy on the compute queue, then reads toward the host on the
+    /// ring's queue, overlapping whatever this session runs next. The
+    /// filled slot's index comes back; `FrameRing::take` exports it. A
+    /// slot still holding an unexported frame is refused, never dropped.
+    pub fn run_ring(&mut self, ring: &mut FrameRing) -> Result<(usize, Stats)> {
+        if self.poisoned {
+            self.reset_first_fail()?;
+            self.poisoned = false;
         }
+        let r = self.run_ring_inner(ring);
+        if r.is_err() {
+            self.poisoned = true;
+        }
+        r
+    }
+
+    fn run_ring_inner(&mut self, ring: &mut FrameRing) -> Result<(usize, Stats)> {
+        let start = Instant::now();
+        let ms = |t: Instant| t.elapsed().as_secs_f64() * 1000.0;
+        let mut stats = Stats::default();
+        let index = ring.next % ring.slots.len();
+        if let Some(frame) = ring.slots[index].frame {
+            return Err(Error(format!(
+                "the frame ring is full: slot {index} still holds frame {frame}; take it before running further"
+            )));
+        }
+        (stats.launch_ms, stats.kernels_ms) = self.launch_all()?;
+        let phase = Instant::now();
+        let slot = &mut ring.slots[index];
+        slot.staging.clear();
+        slot.events.clear();
+        for (k, (_, buf)) in self.plan.outputs.iter().enumerate() {
+            let len = self.plan.buffer(*buf).len;
+            let source = &self.bufs[self.allocations[buf.0]];
+            unsafe {
+                match (source, &mut slot.bufs[k]) {
+                    (DevBuf::I32(s), DevBuf::I32(d)) => {
+                        let mut v = vec![0i32; len.max(1)];
+                        if len > 0 {
+                            let copied = self.queue.enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<i32>(), &[]).map_err(cl)?;
+                            slot.events
+                                .push(ring.queue.enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()]).map_err(cl)?);
+                        }
+                        slot.staging.push(Staging::I32(v));
+                    }
+                    (DevBuf::I64(s), DevBuf::I64(d)) => {
+                        let mut v = vec![0i64; len.max(1)];
+                        if len > 0 {
+                            let copied = self.queue.enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<i64>(), &[]).map_err(cl)?;
+                            slot.events
+                                .push(ring.queue.enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()]).map_err(cl)?);
+                        }
+                        slot.staging.push(Staging::I64(v));
+                    }
+                    (DevBuf::F32(s), DevBuf::F32(d)) => {
+                        let mut v = vec![0f32; len.max(1)];
+                        if len > 0 {
+                            let copied = self.queue.enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<f32>(), &[]).map_err(cl)?;
+                            slot.events
+                                .push(ring.queue.enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()]).map_err(cl)?);
+                        }
+                        slot.staging.push(Staging::F32(v));
+                    }
+                    (DevBuf::F64(s), DevBuf::F64(d)) => {
+                        let mut v = vec![0f64; len.max(1)];
+                        if len > 0 {
+                            let copied = self.queue.enqueue_copy_buffer(s, d, 0, 0, len * std::mem::size_of::<f64>(), &[]).map_err(cl)?;
+                            slot.events
+                                .push(ring.queue.enqueue_read_buffer(d, CL_NON_BLOCKING, 0, &mut v, &[copied.get()]).map_err(cl)?);
+                        }
+                        slot.staging.push(Staging::F64(v));
+                    }
+                    _ => unreachable!("ring slots mirror output element types"),
+                }
+            }
+        }
+        slot.frame = Some(ring.next);
+        ring.next += 1;
         stats.download_ms = ms(phase);
         stats.total_ms = ms(start);
-        Ok((outputs, stats))
+        Ok((index, stats))
+    }
+}
+
+/// Host staging for one output's in-flight read.
+enum Staging {
+    I32(Vec<i32>),
+    I64(Vec<i64>),
+    F32(Vec<f32>),
+    F64(Vec<f64>),
+}
+
+struct Slot {
+    /// The sequence number of the run this slot holds, once filled.
+    frame: Option<usize>,
+    bufs: Vec<DevBuf>,
+    staging: Vec<Staging>,
+    events: Vec<opencl3::event::Event>,
+}
+
+/// A bounded ring of device-resident output snapshots with overlapped
+/// export: see [`Prepared::run_ring`]. Capacity is scheduling data, not a
+/// promise to retain an unlimited sequence in memory.
+pub struct FrameRing {
+    queue: CommandQueue,
+    /// Per output: its scalar, shape and item count.
+    outputs: Vec<(Scalar, Vec<usize>, usize)>,
+    slots: Vec<Slot>,
+    /// The next run's sequence number; its slot is `next % slots`.
+    next: usize,
+}
+
+impl FrameRing {
+    /// How many slots the ring has.
+    pub fn capacity(&self) -> usize {
+        self.slots.len()
+    }
+
+    /// The sequence number a slot holds, if it holds an unexported frame.
+    pub fn holds(&self, slot: usize) -> Option<usize> {
+        self.slots.get(slot).and_then(|s| s.frame)
+    }
+
+    /// The outputs of the run that filled `slot`, as arrays of the
+    /// program's types, with the milliseconds this call waited for the
+    /// slot's in-flight reads (near zero when later work overlapped them).
+    pub fn take(&mut self, slot: usize) -> Result<(Vec<Array>, f64)> {
+        let s = self
+            .slots
+            .get_mut(slot)
+            .ok_or_else(|| Error(format!("the frame ring has no slot {slot}")))?;
+        if s.frame.is_none() {
+            return Err(Error(format!("frame ring slot {slot} holds no frame")));
+        }
+        let start = Instant::now();
+        for e in &s.events {
+            e.wait().map_err(cl)?;
+        }
+        let wait_ms = start.elapsed().as_secs_f64() * 1000.0;
+        s.events.clear();
+        let mut out = Vec::with_capacity(self.outputs.len());
+        for ((scalar, dims, len), staging) in self.outputs.iter().zip(s.staging.drain(..)) {
+            let data = match staging {
+                Staging::I32(v) => from_ints(v[..*len].iter().map(|x| i64::from(*x)).collect(), *scalar),
+                Staging::I64(mut v) => {
+                    v.truncate(*len);
+                    from_ints(v, *scalar)
+                }
+                Staging::F32(v) => Data::Float(v[..*len].iter().map(|x| f64::from(*x)).collect()),
+                Staging::F64(mut v) => {
+                    v.truncate(*len);
+                    Data::Float(v)
+                }
+            };
+            out.push(Array::new(*scalar, Shape(dims.clone()), data)?);
+        }
+        s.frame = None;
+        Ok((out, wait_ms))
+    }
+}
+
+impl Drop for FrameRing {
+    fn drop(&mut self) {
+        // A read still in flight writes into a slot's staging: wait, so the
+        // staging never outlives the driver's use of it.
+        for s in &self.slots {
+            for e in &s.events {
+                let _ = e.wait();
+            }
+        }
     }
 }
 
