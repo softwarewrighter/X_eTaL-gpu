@@ -1,8 +1,9 @@
 number = 53
 slug = "ray-region-residency"
-status = "in-progress"
+status = "completed"
 description = "Continue the working structured OpenCL ray-region path. Remove scalar RGB cha..."
 role = "production"
 context_files = []
 created_at = "2026-11-06T22:42:11"
-commits = []
+completed_at = "2027-01-01T21:26:37"
+commits = ["fa936c45256e3c1513b67243692a9e865f0f7ad8"]
