@@ -128,7 +128,8 @@ fn operation(names: &HashMap<String, ValueId>, kind: &str, rest: &[&str]) -> Res
             if rest.len()!=2 {return err("predicated takes a predicate and encoded operation");}
             let cond=reference(names,rest[0])?;
             let line=decode_message(rest[1])?;
-            let spaced=line.replace('['," [ ").replace(']'," ] ");
+            // Tokenized as a top-level line is (`=` spaced too: lookup axis=2).
+            let spaced=line.replace('['," [ ").replace(']'," ] ").replace('='," = ");
             let tokens:Vec<&str>=spaced.split_whitespace().collect();
             if tokens.is_empty() {return err("predicated operation is empty");}
             let (ty,op)=operation(names,tokens[0],&tokens[1..])?;
@@ -638,6 +639,26 @@ mod tests {
 output %c
 output %f
 ";
+
+    #[test]
+    fn predicated_inner_operations_round_trip_spaced_tokens() {
+        // The inner line is tokenized as a top-level line is: `axis=2` too.
+        let mut p = parse("%pb = const bool [] 1\n%v = const i64 [3] 1 0 2\n%mm = const i64 [2 3] 1 2 3 4 5 6\noutput %mm\n").unwrap();
+        p.values.push(crate::Value {
+            name: "lc".into(),
+            ty: None,
+            op: Op::Predicated {
+                cond: ValueId(0),
+                op: Box::new(Op::Lookup {
+                    axis: 2,
+                    idx: ValueId(1),
+                    arg: ValueId(2),
+                }),
+            },
+        });
+        p.outputs = vec![ValueId(3)];
+        assert_eq!(parse(&print(&p)).unwrap(), p);
+    }
 
     #[test]
     fn round_trips() {
