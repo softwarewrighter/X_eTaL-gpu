@@ -1,0 +1,121 @@
+{
+  "scene": "cornell",
+  "width": 256,
+  "height": 256,
+  "float_widths": [
+    "f64",
+    "f32"
+  ],
+  "primary_float": "f64",
+  "backend": "opencl:0",
+  "repeats": 2,
+  "samples_per_pixel": 1,
+  "camera": {
+    "eye": [
+      0.0,
+      1.0,
+      6.8
+    ],
+    "target": [
+      0,
+      1,
+      0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "fov_radians": 0.3403392041388943,
+    "fov_source": "19.5 degrees in the source scene"
+  },
+  "source_sha256": "df8c3fc6de373058273f2b93493caa00c160949bcea83564924af605f27420e5",
+  "renderer_binary_sha256": "e0bcc7bdc27a274afb96c5ba684ebcf02164a15e6ba838edba371e91b95fdb7a",
+  "xetal": "d13606771cdcd792d59624133eb8b160ae7ea6b2",
+  "libraries": "dc65b9e237218b3b5651161621481325fb40d57e",
+  "cpu_process_seconds": 400.8200053451583,
+  "gpu_process_seconds": {
+    "f64": 311.4001719178632,
+    "f32": 184.6409254502505
+  },
+  "timings": {
+    "f64": [
+      "repeat 1 time: setup 301457.861 ms, upload 9.615 ms, kernels 125.493 ms (device), launches 637.275 ms (host), download 2.945 ms, total 302274.339 ms",
+      "repeat 2 time: setup 0.000 ms, upload 0.000 ms, kernels 155.647 ms (device), launches 1127.611 ms (host), download 2.696 ms, total 1144.729 ms"
+    ],
+    "f32": [
+      "repeat 1 time: setup 181119.089 ms, upload 9.390 ms, kernels 115.066 ms (device), launches 729.647 ms (host), download 3.121 ms, total 181977.533 ms",
+      "repeat 2 time: setup 0.000 ms, upload 0.000 ms, kernels 99.833 ms (device), launches 425.501 ms (host), download 2.569 ms, total 442.102 ms"
+    ]
+  },
+  "cpu_gpu": {
+    "f64": {
+      "id_agreement": 1.0,
+      "id_mismatches": 0,
+      "worst_relative_on_agreeing_pixels": {
+        "hits": 4.1590850452679275e-15,
+        "normals": 1.203779032875707e-17,
+        "linear": 2.906443475357103e-15,
+        "display": 5.522325190703919e-15
+      }
+    },
+    "f32": {
+      "id_agreement": 0.99957275390625,
+      "id_mismatches": 28,
+      "worst_relative_on_agreeing_pixels": {
+        "hits": 2.840879230025737e-06,
+        "normals": 2.4101432040275792e-08,
+        "linear": 3.0756975498951596e-06,
+        "display": 2.0964029111508134e-06
+      }
+    }
+  },
+  "reference": {
+    "coverage_agreement": 0.9998626708984375,
+    "coverage_mismatches": 9,
+    "interior_pixels": 58600,
+    "depth_worst_relative": 5.294106411084731e-07,
+    "normal_worst_absolute_cosine": 0.9999999999996398,
+    "shadow_classification_flips": 4,
+    "lit_interior_pixels": 47747,
+    "rgb_mean_relative": 0.040239302925021245,
+    "rgb_max_relative": 0.11378144226394636
+  },
+  "budgets": {
+    "reference": {
+      "reference_coverage_agreement": 0.999,
+      "reference_depth_relative": 5e-05,
+      "reference_normal_cosine": 0.99999,
+      "reference_shadow_flips": 10,
+      "reference_rgb_mean_relative": 0.08,
+      "reference_rgb_max_relative": 0.2
+    },
+    "cpu_gpu": {
+      "f64": {
+        "id_agreement": 0.999,
+        "channel_relative": 1e-12
+      },
+      "f32": {
+        "id_agreement": 0.995,
+        "channel_relative": 1e-05
+      }
+    }
+  },
+  "provenance": {
+    "scene": "Cornell Box by Benedikt Bitterli",
+    "source_url": "https://benedikt-bitterli.me/resources/",
+    "download": "https://benedikt-bitterli.me/resources/pbrt-v4/cornell-box.zip",
+    "downloaded": "2026-12-31",
+    "zip_sha256": "3ac9dcd287f7079b23dbc9eaefe19e64c942c0ec3740b328e09d44c2163b835d",
+    "license": "CC0 1.0 (public domain); see source/LICENSE.txt in this directory",
+    "pbrt_v4_conversion_credit": "Matt Pharr converted the pbrt scenes to pbrt-v4",
+    "scene_sha256": "b2fc6654c966468119187d169a76ecec82e169a1058f3344e27e5103189d4e43",
+    "files": [
+      "source/scene-v4.pbrt",
+      "source/LICENSE.txt"
+    ],
+    "note": "TungstenRender.png/.exr from the zip are not vendored; the comparison reference is rendered from the derived reference.pbrt by scripts/cornell-reference.py"
+  },
+  "transport": "Matched direct transport: one primary ray per pixel center, point light, Lambertian albedo times intensity times cosine over pi times distance squared, hard binary shadows, no ambient, no indirect illumination. No Cornell color bleeding is claimed.",
+  "rgb_note": "pbrt renders spectrally (RGB reflectance is lifted to a spectrum and sensed back to RGB); this renderer shades in RGB. The RGB difference is systematic and bounded by the committed budgets; geometry, normals, depth and shadow classification are the benchmark channels."
+}
